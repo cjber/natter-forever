@@ -53,7 +53,7 @@ commit edits `CHANGELOG.md` (`python3 tools/changelog.py release X.Y.Z`). Releas
 
 ## Core flows
 
-The flows players rely on, each walked by a scenario that must stay green (WFA-41).
+The flows players rely on; WFA-41 says how a change to one ships.
 
 - The player types `/natterforever` and the Natter Forever page opens under Options > AddOns with its three headings and an option row per chat fix.
   `tests/sim/settings_scenario.lua`
