@@ -17,12 +17,8 @@ authorization. A preparation-only request ends before tags or uploads.
 1. Fetch origin and tags. Inventory open PRs, local branches, worktrees and
    unpushed changes. Land only authorized, reviewed PRs with all checks green on
    their current heads. Preserve unfinished work and list anything excluded.
-2. Inspect the latest data-refresh run, open data PRs and refresh-failure issues.
-   Compare the selected client build and companion versions with current upstream
-   sources. Refresh through the documented workflow/generators where needed;
-   `python3 tools/check_generated.py` reproduces the selected pins but does not
-   prove that those pins are newest. Inspect `python3 tools/data_report.py --base
-   <last-release-tag>`. Keep generated data and its source pins together.
+2. Check that the generated files are current: `python3 tools/forever_tools/credits.py --check` and
+   `python3 -m tools.phrases --write` leaving no diff.
 3. Prepare release changes on a branch from fresh main. Choose a new version from
    the changes since the last tag. Run `python3 tools/changelog.py release X.Y.Z`: it writes `## [X.Y.Z] - YYYY-MM-DD`
    (UTC date) from the `changes/*.md` fragments and deletes them. Keep the TOC version
@@ -31,8 +27,7 @@ authorization. A preparation-only request ends before tags or uploads.
    Public API changes go under an optional `### For addon authors` subsection after the
    player bullets; the release notes carry it as written.
    Before the version entry, translate every phrase added or reworded since the last
-   tag into each shipped `Locales/<locale>.lua` (WFA-34), the `UI/WhatsNew.lua` headline
-   included: `python3 tools/check_locales.py` lists each locale's gaps, a machine line in a
+   tag into each shipped `Locales/<locale>.lua` (WFA-34): `python3 tools/check_locales.py` lists each locale's gaps, a machine line in a
    file with human lines ends `-- mt`, a human line is never overwritten, and
    `python3 tools/check_locales.py --release` passes before the PR.
 
@@ -101,15 +96,9 @@ authorization. A preparation-only request ends before tags or uploads.
 
 ## Addon checks
 
-- Update `UI/WhatsNew.lua` to the release version and its headline, then regenerate
-  locale phrase templates and run `tests/whatsnew_spec.lua`.
-
-- Review every generated table and `docs/features.md`. Check default settings
-  and companion conflicts against the actual feature registrations.
-- After tooltip art changes, regenerate `media/TooltipBorder*.tga` using the
-  procedure in `tools/README.md`, as well as the screenshots.
-- User checks: settings toggles, companion conflicts, map and tracker updates,
-  tooltips, range icons and combat behaviour without Lua errors or blocked actions.
+- Check default settings and companion conflicts against the actual feature registrations.
+- User checks: settings toggles, each chat fix, whisper tabs, the player card and bag picker, companion conflicts
+  and combat behaviour without Lua errors or blocked actions.
 
 ## Command discovery
 
