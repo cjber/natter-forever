@@ -106,6 +106,7 @@ ChatForeverCharDB = nil
 ---@field Init fun(fn: fun())
 ---@field ImportTweaks fun(db: CFDatabase, source: table<string, any>?): boolean
 ---@field ImportTweaksPlayers fun(char: table, source: table<string, any>?)
+---@field ImportTweaksHistory fun(char: table, source: table<string, any>?)
 ---@field MoveFromChatForever fun(db: table, old: table<string, any>?)
 ---@field core ForeverCoreAddon this addon's shared services: its journal, log and report window
 ---@field Readable fun(value: any): any

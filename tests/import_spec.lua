@@ -50,6 +50,21 @@ do
 	local own = { chatPlayers = { varian = { grouped = 3 } } }
 	ns.ImportTweaksPlayers(own, { chatPlayers = { thrall = {} } })
 	assert(own.chatPlayers.thrall == nil and own.chatPlayers.varian, "a character's own records are kept")
+
+	-- Saved chat lines move once from Tweaks to a character without them.
+	local lines = { ChatFrame1 = { { text = "hi", r = 1, g = 1, b = 1 } } }
+	local historyChar, historySource = {}, { chatHistory = lines }
+	ns.ImportTweaksHistory(historyChar, historySource)
+	assert(historyChar.chatHistory == lines, "the saved chat lines move across")
+	assert(historySource.chatHistory == nil, "and leave Tweaks")
+	local ownHistory = { chatHistory = { ChatFrame1 = { { text = "mine", r = 1, g = 1, b = 1 } } } }
+	local tweaksHistory = { chatHistory = { ChatFrame1 = { { text = "theirs", r = 1, g = 1, b = 1 } } } }
+	ns.ImportTweaksHistory(ownHistory, tweaksHistory)
+	assert(ownHistory.chatHistory.ChatFrame1[1].text == "mine", "a character's own chat lines are kept")
+	assert(tweaksHistory.chatHistory.ChatFrame1[1].text == "theirs", "and Tweaks keeps its own")
+	local noHistory = {}
+	ns.ImportTweaksHistory(noHistory, nil)
+	assert(noHistory.chatHistory == nil, "an absent source leaves no chat lines")
 end
 
 -- Through Core/Core.lua's login: the saved variables are read before the feature defaults are filled.
@@ -168,6 +183,24 @@ do
 	Login()
 	assert(env.NatterForeverDB.importedFromTweaks == true, "an absent Tweaks Forever is a no-op with the flag set")
 	assert(env.NatterForeverDB.chatShortNames == false, "every option starts off")
+
+	-- Chat history lines move across on login only while the option is on.
+	env.NatterForeverDB = nil
+	env.NatterForeverCharDB = nil
+	local tweaksLines = { ChatFrame1 = { { text = "hi", r = 1, g = 1, b = 1 } } }
+	env.TweaksForeverDB = { chatHistory = true }
+	env.TweaksForeverCharDB = { chatHistory = tweaksLines }
+	Login()
+	assert(env.NatterForeverCharDB.chatHistory == tweaksLines, "login moves chat history lines when the option is on")
+	assert(env.TweaksForeverCharDB.chatHistory == nil, "and the moved lines leave Tweaks")
+	env.NatterForeverDB = nil
+	env.NatterForeverCharDB = nil
+	local keptLines = { ChatFrame1 = { { text = "stay", r = 1, g = 1, b = 1 } } }
+	env.TweaksForeverDB = { chatHistory = false }
+	env.TweaksForeverCharDB = { chatHistory = keptLines }
+	Login()
+	assert(env.NatterForeverCharDB.chatHistory == nil, "login does not move chat history while the option is off")
+	assert(env.TweaksForeverCharDB.chatHistory == keptLines, "and Tweaks keeps its lines")
 end
 
 print("import: ok")

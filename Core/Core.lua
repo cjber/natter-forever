@@ -150,6 +150,9 @@ login:SetScript("OnEvent", function()
 	NatterForeverCharDB = NatterForeverCharDB or {}
 	ns.MoveFromChatForever(NatterForeverCharDB, ChatForeverCharDB)
 	ns.ImportTweaksPlayers(NatterForeverCharDB, TweaksForeverCharDB)
+	if db.chatHistory then
+		ns.ImportTweaksHistory(NatterForeverCharDB, TweaksForeverCharDB)
+	end
 	-- Protected: the conflict check reads other addons' state, and an error there must not keep the settings page and
 	-- /natterforever (started below) from loading.
 	ns.core.SafeCall("startup", ns.RefreshConflicts)
