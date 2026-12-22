@@ -72,19 +72,16 @@ do
 		"after the first move, Tweaks lines go after this addon's own"
 	)
 	assert(laterHistory.chatHistory == nil, "and leave Tweaks again")
-	-- A first call with no Tweaks source still records the move, so lines found later go after this addon's own.
-	local noHistory = {}
-	ns.ImportTweaksHistory(noHistory, nil)
-	assert(noHistory.chatHistory == nil, "an absent source leaves no chat lines")
-	assert(noHistory.movedHistoryFromTweaks == true, "the first move is remembered even with nothing to move")
-	noHistory.chatHistory = { ChatFrame1 = { { text = "mine", r = 1, g = 1, b = 1 } } }
-	local savedMeanwhile = { chatHistory = { ChatFrame1 = { { text = "meanwhile", r = 1, g = 1, b = 1 } } } }
-	ns.ImportTweaksHistory(noHistory, savedMeanwhile)
-	local mergedLater = noHistory.chatHistory.ChatFrame1
-	assert(
-		#mergedLater == 2 and mergedLater[1].text == "mine" and mergedLater[2].text == "meanwhile",
-		"lines found later go after this addon's own"
-	)
+	-- A login without Tweaks loaded decides nothing: lines Tweaks saved before it was disabled still go first.
+	local unloaded = { chatHistory = { ChatFrame1 = { { text = "mine", r = 1, g = 1, b = 1 } } } }
+	ns.ImportTweaksHistory(unloaded, nil)
+	ns.ImportTweaksHistory(unloaded, { chatHistory = { ChatFrame1 = { { text = "stale", r = 1, g = 1, b = 1 } } } })
+	assert(unloaded.chatHistory.ChatFrame1[1].text == "stale", "Tweaks lines from before it was disabled go first")
+	-- A login with Tweaks loaded and nothing to move does: lines it saves later are newer.
+	local empty = { chatHistory = { ChatFrame1 = { { text = "mine", r = 1, g = 1, b = 1 } } } }
+	ns.ImportTweaksHistory(empty, {})
+	ns.ImportTweaksHistory(empty, { chatHistory = { ChatFrame1 = { { text = "later", r = 1, g = 1, b = 1 } } } })
+	assert(empty.chatHistory.ChatFrame1[2].text == "later", "lines Tweaks saved after a shared login go last")
 end
 
 -- Through Core/Core.lua's login: the saved variables are read before the feature defaults are filled.

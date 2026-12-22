@@ -30,7 +30,7 @@ local SAVED = { "chatClassColorSaved", "chatWhisperModeSaved" }
 -- True once this addon has looked for Tweaks Forever's saved settings. Kept in NatterForeverDB.
 local FLAG = "importedFromTweaks"
 
--- True once this character's saved chat lines have been moved from Tweaks Forever. Kept in NatterForeverCharDB.
+-- True once this character has logged in with Tweaks Forever loaded beside this addon. Kept in NatterForeverCharDB.
 local HISTORY_FLAG = "movedHistoryFromTweaks"
 
 -- This addon was first published as Chat Forever, with its saved variables in ChatForeverDB and ChatForeverCharDB.
@@ -95,16 +95,15 @@ end
 -- Move this character's saved chat lines from Tweaks Forever, so Tweaks does not replay or clear the same lines on its
 -- own login. On the first move Tweaks' lines are older than anything saved here and go above it. After that, Tweaks
 -- only saves lines while this addon is disabled, so its lines are newer and go below what is already saved here. The
--- flag is set on the first call for a character even when Tweaks has nothing to move, so lines found later still go
--- below this addon's own.
+-- flag waits for a login with Tweaks loaded: lines it saved before it was disabled are still the older ones.
 ---@param char table this addon's per-character saved variables
 ---@param source table<string, any>? the other addon's per-character saved variables
 function ns.ImportTweaksHistory(char, source)
-	if type(char) ~= "table" then
+	if type(char) ~= "table" or type(source) ~= "table" then
 		return
 	end
 	local later = char[HISTORY_FLAG]
-	if type(source) == "table" and type(source.chatHistory) == "table" then
+	if type(source.chatHistory) == "table" then
 		local history = char.chatHistory or {}
 		for name, lines in pairs(source.chatHistory) do
 			local parts = later and { history[name] or {}, lines } or { lines, history[name] or {} }
