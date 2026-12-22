@@ -28,6 +28,7 @@
 ---@class CFCharacterDatabase
 ---@field chatHistory? table<string, CFChatHistoryLine[]>
 ---@field chatPlayers? table<string, CFChatPlayer> the players this character has grouped or whispered with
+---@field movedHistoryFromTweaks? boolean the saved chat lines were moved from Tweaks Forever once
 
 ---@type CFDatabase
 NatterForeverDB = nil

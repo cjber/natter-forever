@@ -30,6 +30,9 @@ local SAVED = { "chatClassColorSaved", "chatWhisperModeSaved" }
 -- True once this addon has looked for Tweaks Forever's saved settings. Kept in NatterForeverDB.
 local FLAG = "importedFromTweaks"
 
+-- True once this character's saved chat lines have been moved from Tweaks Forever. Kept in NatterForeverCharDB.
+local HISTORY_FLAG = "movedHistoryFromTweaks"
+
 -- This addon was first published as Chat Forever, with its saved variables in ChatForeverDB and ChatForeverCharDB.
 -- Another addon uses those names, so a table counts as this addon's only when it carries FLAG, which every login of
 -- the old name wrote. Copies what the new table lacks, once, and the flag stops a second copy.
@@ -90,23 +93,31 @@ function ns.ImportTweaksPlayers(char, source)
 end
 
 -- Move this character's saved chat lines from Tweaks Forever, so Tweaks does not replay or clear the same lines on its
--- own login. Tweaks stops saving once this addon is loaded, so its lines go above any saved here.
+-- own login. On the first move Tweaks' lines are older than anything saved here and go above it. After that, Tweaks
+-- only saves lines while this addon is disabled, so its lines are newer and go below what is already saved here. The
+-- flag is set on the first call for a character even when Tweaks has nothing to move, so lines found later still go
+-- below this addon's own.
 ---@param char table this addon's per-character saved variables
 ---@param source table<string, any>? the other addon's per-character saved variables
 function ns.ImportTweaksHistory(char, source)
-	if type(char) ~= "table" or type(source) ~= "table" or type(source.chatHistory) ~= "table" then
+	if type(char) ~= "table" then
 		return
 	end
-	local history = char.chatHistory or {}
-	for name, lines in pairs(source.chatHistory) do
-		local merged = {}
-		for _, part in ipairs({ lines, history[name] or {} }) do
-			for _, line in ipairs(part) do
-				merged[#merged + 1] = line
+	local later = char[HISTORY_FLAG]
+	if type(source) == "table" and type(source.chatHistory) == "table" then
+		local history = char.chatHistory or {}
+		for name, lines in pairs(source.chatHistory) do
+			local parts = later and { history[name] or {}, lines } or { lines, history[name] or {} }
+			local merged = {}
+			for _, part in ipairs(parts) do
+				for _, line in ipairs(part) do
+					merged[#merged + 1] = line
+				end
 			end
+			history[name] = merged
 		end
-		history[name] = merged
+		char.chatHistory = history
+		source.chatHistory = nil
 	end
-	char.chatHistory = history
-	source.chatHistory = nil
+	char[HISTORY_FLAG] = true
 end

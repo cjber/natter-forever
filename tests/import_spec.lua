@@ -63,9 +63,28 @@ do
 	local merged = ownHistory.chatHistory.ChatFrame1
 	assert(#merged == 2 and merged[1].text == "theirs" and merged[2].text == "mine", "older Tweaks lines go first")
 	assert(tweaksHistory.chatHistory == nil, "and leave Tweaks too")
+	-- A second move finds Tweaks' later lines newer, so they go after this addon's own.
+	local laterHistory = { chatHistory = { ChatFrame1 = { { text = "later", r = 1, g = 1, b = 1 } } } }
+	ns.ImportTweaksHistory(ownHistory, laterHistory)
+	local again = ownHistory.chatHistory.ChatFrame1
+	assert(
+		#again == 3 and again[1].text == "theirs" and again[2].text == "mine" and again[3].text == "later",
+		"after the first move, Tweaks lines go after this addon's own"
+	)
+	assert(laterHistory.chatHistory == nil, "and leave Tweaks again")
+	-- A first call with no Tweaks source still records the move, so lines found later go after this addon's own.
 	local noHistory = {}
 	ns.ImportTweaksHistory(noHistory, nil)
 	assert(noHistory.chatHistory == nil, "an absent source leaves no chat lines")
+	assert(noHistory.movedHistoryFromTweaks == true, "the first move is remembered even with nothing to move")
+	noHistory.chatHistory = { ChatFrame1 = { { text = "mine", r = 1, g = 1, b = 1 } } }
+	local savedMeanwhile = { chatHistory = { ChatFrame1 = { { text = "meanwhile", r = 1, g = 1, b = 1 } } } }
+	ns.ImportTweaksHistory(noHistory, savedMeanwhile)
+	local mergedLater = noHistory.chatHistory.ChatFrame1
+	assert(
+		#mergedLater == 2 and mergedLater[1].text == "mine" and mergedLater[2].text == "meanwhile",
+		"lines found later go after this addon's own"
+	)
 end
 
 -- Through Core/Core.lua's login: the saved variables are read before the feature defaults are filled.
