@@ -55,13 +55,14 @@ do
 	local lines = { ChatFrame1 = { { text = "hi", r = 1, g = 1, b = 1 } } }
 	local historyChar, historySource = {}, { chatHistory = lines }
 	ns.ImportTweaksHistory(historyChar, historySource)
-	assert(historyChar.chatHistory == lines, "the saved chat lines move across")
+	assert(historyChar.chatHistory.ChatFrame1[1].text == "hi", "the saved chat lines move across")
 	assert(historySource.chatHistory == nil, "and leave Tweaks")
 	local ownHistory = { chatHistory = { ChatFrame1 = { { text = "mine", r = 1, g = 1, b = 1 } } } }
 	local tweaksHistory = { chatHistory = { ChatFrame1 = { { text = "theirs", r = 1, g = 1, b = 1 } } } }
 	ns.ImportTweaksHistory(ownHistory, tweaksHistory)
-	assert(ownHistory.chatHistory.ChatFrame1[1].text == "mine", "a character's own chat lines are kept")
-	assert(tweaksHistory.chatHistory.ChatFrame1[1].text == "theirs", "and Tweaks keeps its own")
+	local merged = ownHistory.chatHistory.ChatFrame1
+	assert(#merged == 2 and merged[1].text == "theirs" and merged[2].text == "mine", "older Tweaks lines go first")
+	assert(tweaksHistory.chatHistory == nil, "and leave Tweaks too")
 	local noHistory = {}
 	ns.ImportTweaksHistory(noHistory, nil)
 	assert(noHistory.chatHistory == nil, "an absent source leaves no chat lines")
@@ -191,7 +192,10 @@ do
 	env.TweaksForeverDB = { chatHistory = true }
 	env.TweaksForeverCharDB = { chatHistory = tweaksLines }
 	Login()
-	assert(env.NatterForeverCharDB.chatHistory == tweaksLines, "login moves chat history lines when the option is on")
+	assert(
+		env.NatterForeverCharDB.chatHistory.ChatFrame1[1].text == "hi",
+		"login moves chat history lines when the option is on"
+	)
 	assert(env.TweaksForeverCharDB.chatHistory == nil, "and the moved lines leave Tweaks")
 	env.NatterForeverDB = nil
 	env.NatterForeverCharDB = nil

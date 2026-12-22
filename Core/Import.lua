@@ -89,19 +89,24 @@ function ns.ImportTweaksPlayers(char, source)
 	char[FLAG] = true
 end
 
--- Move this character's saved chat lines from Tweaks Forever when this addon has none, so Tweaks does not replay or
--- clear the same lines on its own login.
+-- Move this character's saved chat lines from Tweaks Forever, so Tweaks does not replay or clear the same lines on its
+-- own login. Tweaks stops saving once this addon is loaded, so its lines go above any saved here.
 ---@param char table this addon's per-character saved variables
 ---@param source table<string, any>? the other addon's per-character saved variables
 function ns.ImportTweaksHistory(char, source)
-	if
-		type(char) ~= "table"
-		or char.chatHistory ~= nil
-		or type(source) ~= "table"
-		or type(source.chatHistory) ~= "table"
-	then
+	if type(char) ~= "table" or type(source) ~= "table" or type(source.chatHistory) ~= "table" then
 		return
 	end
-	char.chatHistory = source.chatHistory
+	local history = char.chatHistory or {}
+	for name, lines in pairs(source.chatHistory) do
+		local merged = {}
+		for _, part in ipairs({ lines, history[name] or {} }) do
+			for _, line in ipairs(part) do
+				merged[#merged + 1] = line
+			end
+		end
+		history[name] = merged
+	end
+	char.chatHistory = history
 	source.chatHistory = nil
 end
