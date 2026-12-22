@@ -1,0 +1,13 @@
+# Credential metadata only. Unknown lifecycle facts remain visible as gaps.
+sources:
+  - github: cjber/natter-forever
+keys:
+  - id: consumer-sync-token
+    service: github
+    group: natter-forever
+    owner: unknown
+    locations:
+      - github: CONSUMER_SYNC_TOKEN
+    expires: unknown
+    limit: unknown
+    provisioned: false
