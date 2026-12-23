@@ -693,7 +693,7 @@ assert(box.CloseButton, "the copy box owns the template's close button")
 box.CloseButton.scripts.OnClick(box.CloseButton)
 assert(not box.shown, "the close button hides the copy box")
 
--- History: 200 lines kept, saved lines skipped when secret, replayed oldest first above the divider.
+-- History: 128 lines kept, saved lines skipped when secret, replayed oldest first above the divider.
 local history = ns.ChatHistory
 local function Dividers(frame)
 	local prefix = ns.ChatHistory.Divider()
@@ -710,7 +710,7 @@ for lineIndex = 1, 250 do
 	many[lineIndex] = { text = tostring(lineIndex), r = 1, g = 1, b = 1 }
 end
 local kept = history.Keep(many)
-assert(#kept == 200 and kept[1].text == "51" and kept[200].text == "250", "the newest 200 lines are kept")
+assert(#kept == 128 and kept[1].text == "123" and kept[128].text == "250", "the newest 128 lines are kept")
 local saveFrame = Frame("ChatFrame4")
 saveFrame:AddMessage("first", 0.1, 0.2, 0.3, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "first", [2] = "Alice", [11] = 21 })
 saveFrame:AddMessage("second", 0.4, 0.5, 0.6, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "second", [2] = "Alice", [11] = 22 })
