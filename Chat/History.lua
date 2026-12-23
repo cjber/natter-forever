@@ -13,8 +13,8 @@ ns.Feature({
 	category = "Chat",
 	section = "Messages",
 	name = "Chat history after a reload",
-	tooltip = "Each chat window's lines come back after a reload or logging out, up to the 128 the game keeps, above "
-		.. "a Before your /reload line. Kept for this character only, and lines the game keeps secret are left out.",
+	tooltip = "Up to 128 lines of each chat window come back after a reload or logging out, above a Before your "
+		.. "/reload line. Kept for this character only, and lines the game keeps secret are left out.",
 	default = false,
 	conflicts = { { addon = "Prat-3.0" }, { addon = "Chattynator" } },
 })
@@ -24,7 +24,7 @@ local Model = {}
 ns.ChatHistory = Model
 
 -- The client's chat frames call SetMaxLines(128), and BackFillMessage does nothing on a full frame. The combat log's
--- window holds more, so the cap still applies there.
+-- limit is set separately by the client and can be higher, so the cap still applies there.
 local CAP = 128
 
 -- The divider the client's own Communities chat uses for a date: a line 165 by 8 with three texels of padding, the

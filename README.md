@@ -57,7 +57,7 @@ under Options > AddOns > Natter Forever.
 - **Last grouped with.** A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen.
 - **Player card on hover.** Hovering a player's name shows their level, race and class when the game knows them, their guild and zone, when you last grouped with them, and how many whispers you have exchanged.
 - **Link items from your bags.** Type `[` and a few letters in any chat box to list matching bag items. Up and Down or Tab and Shift-Tab choose one, Enter puts the link in and sends the line, and a click puts it in so you can keep typing.
-- **Chat history after a reload.** Each chat window's lines come back after a reload or logging out, up to the 128 the game keeps, above a Before your `/reload` line. Kept for this character only, and lines the game keeps secret are left out.
+- **Chat history after a reload.** Up to 128 lines of each chat window come back after a reload or logging out, above a Before your `/reload` line. Kept for this character only, and lines the game keeps secret are left out.
 
 ## Install
 

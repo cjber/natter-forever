@@ -881,7 +881,7 @@ do
 	env.NatterForeverCharDB.chatHistory = nil
 	history.Save()
 	local resaved = env.NatterForeverCharDB.chatHistory.ChatFrame4
-	assert(#resaved == 127, "saving a full frame skips its divider before the cap")
+	assert(#resaved == 127, "saving a full frame leaves out its divider")
 	local prefix = history.Divider()
 	for _, line in ipairs(resaved) do
 		assert(line.text:sub(1, #prefix) ~= prefix, "the divider is not saved from a full frame")
