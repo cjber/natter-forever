@@ -125,10 +125,13 @@ function Model.Replay()
 	end
 	replayed = true
 	local db = type(NatterForeverCharDB) == "table" and NatterForeverCharDB.chatHistory
-	if not ns.Active(KEY) then
+	if not ns.db[KEY] then
 		if type(NatterForeverCharDB) == "table" then
 			NatterForeverCharDB.chatHistory = nil
 		end
+		return
+	end
+	if not ns.Active(KEY) then
 		return
 	end
 	if type(db) ~= "table" then
@@ -148,7 +151,7 @@ ns.On("PLAYER_ENTERING_WORLD", function()
 	C_Timer.After(0, Model.Replay)
 end)
 ns.OnSettingChanged(KEY, function()
-	if not ns.Active(KEY) and type(NatterForeverCharDB) == "table" then
+	if not ns.db[KEY] and type(NatterForeverCharDB) == "table" then
 		NatterForeverCharDB.chatHistory = nil
 	end
 end)

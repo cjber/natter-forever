@@ -1,34 +1,23 @@
 {
-  "input_digest": "854faae88f910c66e95305a420411976197ad2e91901dd21b2b6a1755438683b",
-  "runtime_sha256": "854faae88f910c66e95305a420411976197ad2e91901dd21b2b6a1755438683b",
-  "candidate": "ca2731f1c5e3a02b2015db2a615808461154f8ceb572420ce802c8443d90b871",
-  "client_build": "1.60.1.71542 (Interface 16001)",
+  "input_digest": "aa01dc4995ef38b60e7974a335a64147a2f2ebaff579694939fb83b4ef751d28",
+  "runtime_sha256": "aa01dc4995ef38b60e7974a335a64147a2f2ebaff579694939fb83b4ef751d28",
+  "candidate": "b82648bf19ebb1de98fcd48e81a81bd4c86449c97d8ed0b5d8969facab911988",
+  "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "707cb24062d63e3d18c84935946d0ba617f58a90",
+  "source_commit": "4cd36eca49271b2afd0d8a6a410dc53b45b9c18a",
   "flows": [
     {
-      "name": "settings",
+      "name": "saved-chat",
       "steps": [
-        "/natterforever"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "report",
-      "steps": [
-        "sha256:b844f5806a844a1760f6bb75a7a4c386c747fcc35c2eb28c53e2892d9ddcc53e natter-report.lua"
+        "sha256:71a0fb4609c043461540c32de2c68670c7962ed1d1e87b37e94441c114a3158b nt-hist.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/d62ae1137b9eadbbc2d214274a8c85f9/raw/aec98bd7d6ccafb6e2d46f5bf126dbdf09ef6123/1-settings.png",
-      "sha256": "2ec52ccbf98c4da242776d6f12300e98f5e33aaace5b292973a6d08567b6aed1"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/d62ae1137b9eadbbc2d214274a8c85f9/raw/aec98bd7d6ccafb6e2d46f5bf126dbdf09ef6123/2-report.png",
-      "sha256": "92d2cfd4f582dd1039ed5eb9f02fc4f2cf3fb3b3dae201aacaeb2026c4de3bad"
+      "url": "https://gist.githubusercontent.com/cjber/a852027e1c68abba8f3cfbded94c5ed8/raw/6f1224f467680a329508b4257dc8c861e3c58931/1-saved-chat.png",
+      "sha256": "107d8d1689b6e4ec32850522e01a093e0eb6317247acd5dc01610afc2b95a164"
     }
   ]
 }

@@ -19,6 +19,10 @@ scenario("Chat settings from Tweaks Forever are imported once", function(sim)
 		chatShortNames = true,
 		chatItemIcons = true,
 		chatFoldRepeats = false,
+		chatHistory = true,
+	}
+	G.TweaksForeverCharDB = {
+		chatHistory = { ChatFrame1 = { { text = "[Varian]: see you tomorrow", r = 1, g = 1, b = 1 } } },
 	}
 	sim:login()
 	local ns = Namespace(sim)
@@ -27,6 +31,8 @@ scenario("Chat settings from Tweaks Forever are imported once", function(sim)
 	assert(ns.db.chatFoldRepeats == false, "a switched-off option stays off")
 	assert(ns.db.chatWebLinks == false, "an option Tweaks never saved takes the default")
 	assert(ns.db.importedFromTweaks == true, "the import is remembered")
+	assert(G.NatterForeverCharDB.chatHistory, "the saved chat lines come across")
+	assert(G.TweaksForeverCharDB.chatHistory == nil, "and leave Tweaks Forever")
 
 	-- The player changes their mind in Tweaks Forever after the copy; a reload does not read it again.
 	G.TweaksForeverDB.chatShortNames = false

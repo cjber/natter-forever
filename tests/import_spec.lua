@@ -50,6 +50,38 @@ do
 	local own = { chatPlayers = { varian = { grouped = 3 } } }
 	ns.ImportTweaksPlayers(own, { chatPlayers = { thrall = {} } })
 	assert(own.chatPlayers.thrall == nil and own.chatPlayers.varian, "a character's own records are kept")
+
+	-- Saved chat lines move once from Tweaks to a character without them.
+	local lines = { ChatFrame1 = { { text = "hi", r = 1, g = 1, b = 1 } } }
+	local historyChar, historySource = {}, { chatHistory = lines }
+	ns.ImportTweaksHistory(historyChar, historySource)
+	assert(historyChar.chatHistory.ChatFrame1[1].text == "hi", "the saved chat lines move across")
+	assert(historySource.chatHistory == nil, "and leave Tweaks")
+	local ownHistory = { chatHistory = { ChatFrame1 = { { text = "mine", r = 1, g = 1, b = 1 } } } }
+	local tweaksHistory = { chatHistory = { ChatFrame1 = { { text = "theirs", r = 1, g = 1, b = 1 } } } }
+	ns.ImportTweaksHistory(ownHistory, tweaksHistory)
+	local merged = ownHistory.chatHistory.ChatFrame1
+	assert(#merged == 2 and merged[1].text == "theirs" and merged[2].text == "mine", "older Tweaks lines go first")
+	assert(tweaksHistory.chatHistory == nil, "and leave Tweaks too")
+	-- A second move finds Tweaks' later lines newer, so they go after this addon's own.
+	local laterHistory = { chatHistory = { ChatFrame1 = { { text = "later", r = 1, g = 1, b = 1 } } } }
+	ns.ImportTweaksHistory(ownHistory, laterHistory)
+	local again = ownHistory.chatHistory.ChatFrame1
+	assert(
+		#again == 3 and again[1].text == "theirs" and again[2].text == "mine" and again[3].text == "later",
+		"after the first move, Tweaks lines go after this addon's own"
+	)
+	assert(laterHistory.chatHistory == nil, "and leave Tweaks again")
+	-- A login without Tweaks loaded decides nothing: lines Tweaks saved before it was disabled still go first.
+	local unloaded = { chatHistory = { ChatFrame1 = { { text = "mine", r = 1, g = 1, b = 1 } } } }
+	ns.ImportTweaksHistory(unloaded, nil)
+	ns.ImportTweaksHistory(unloaded, { chatHistory = { ChatFrame1 = { { text = "stale", r = 1, g = 1, b = 1 } } } })
+	assert(unloaded.chatHistory.ChatFrame1[1].text == "stale", "Tweaks lines from before it was disabled go first")
+	-- A login with Tweaks loaded and nothing to move does: lines it saves later are newer.
+	local empty = { chatHistory = { ChatFrame1 = { { text = "mine", r = 1, g = 1, b = 1 } } } }
+	ns.ImportTweaksHistory(empty, {})
+	ns.ImportTweaksHistory(empty, { chatHistory = { ChatFrame1 = { { text = "later", r = 1, g = 1, b = 1 } } } })
+	assert(empty.chatHistory.ChatFrame1[2].text == "later", "lines Tweaks saved after a shared login go last")
 end
 
 -- Through Core/Core.lua's login: the saved variables are read before the feature defaults are filled.
@@ -168,6 +200,27 @@ do
 	Login()
 	assert(env.NatterForeverDB.importedFromTweaks == true, "an absent Tweaks Forever is a no-op with the flag set")
 	assert(env.NatterForeverDB.chatShortNames == false, "every option starts off")
+
+	-- Chat history lines move across on login only while the option is on.
+	env.NatterForeverDB = nil
+	env.NatterForeverCharDB = nil
+	local tweaksLines = { ChatFrame1 = { { text = "hi", r = 1, g = 1, b = 1 } } }
+	env.TweaksForeverDB = { chatHistory = true }
+	env.TweaksForeverCharDB = { chatHistory = tweaksLines }
+	Login()
+	assert(
+		env.NatterForeverCharDB.chatHistory.ChatFrame1[1].text == "hi",
+		"login moves chat history lines when the option is on"
+	)
+	assert(env.TweaksForeverCharDB.chatHistory == nil, "and the moved lines leave Tweaks")
+	env.NatterForeverDB = nil
+	env.NatterForeverCharDB = nil
+	local keptLines = { ChatFrame1 = { { text = "stay", r = 1, g = 1, b = 1 } } }
+	env.TweaksForeverDB = { chatHistory = false }
+	env.TweaksForeverCharDB = { chatHistory = keptLines }
+	Login()
+	assert(env.NatterForeverCharDB.chatHistory == nil, "login does not move chat history while the option is off")
+	assert(env.TweaksForeverCharDB.chatHistory == keptLines, "and Tweaks keeps its lines")
 end
 
 print("import: ok")

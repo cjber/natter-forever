@@ -758,6 +758,35 @@ ns.ChatHistory.Replay()
 assert(#offFrame.messages == 0, "history off replays nothing")
 assert(env.NatterForeverCharDB.chatHistory == nil, "history off clears the saved lines")
 
+-- Another addon doing the job makes history stand down without losing the saved lines.
+db.chatHistory = true
+local conflictFrame = Frame("ChatFrame4")
+docked = { conflictFrame }
+local keptHistory = { ChatFrame4 = { { text = "kept", r = 1, g = 0, b = 0 } } }
+env.NatterForeverCharDB.chatHistory = keptHistory
+local active = ns.Active
+ns.Active = function(key)
+	if key == "chatHistory" then
+		return false
+	end
+	return active(key)
+end
+local onSettingChanged, settingChanged = ns.OnSettingChanged, nil
+ns.OnSettingChanged = function(_, fn)
+	settingChanged = fn
+end
+setfenv(assert(loadfile("Chat/History.lua")), env)("NatterForever", ns)
+ns.OnSettingChanged = onSettingChanged
+ns.ChatHistory.Replay()
+assert(#conflictFrame.messages == 0, "a conflicting addon stops the replay")
+assert(env.NatterForeverCharDB.chatHistory == keptHistory, "a conflicting addon keeps the saved lines")
+settingChanged()
+assert(env.NatterForeverCharDB.chatHistory == keptHistory, "a setting change beside a conflicting addon keeps them")
+db.chatHistory = false
+settingChanged()
+assert(env.NatterForeverCharDB.chatHistory == nil, "turning history off clears the saved lines")
+ns.Active = active
+
 -- Before PLAYER_LOGIN the client fires ADDON_LOADED for every addon that loads after this one, while ns.db is still
 -- nil and ns.Init holds its startup functions (Core/Core.lua). Class colours read no saved setting then; login
 -- applies the option, and an addon loading after login syncs it again.

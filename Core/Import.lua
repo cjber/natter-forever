@@ -30,6 +30,9 @@ local SAVED = { "chatClassColorSaved", "chatWhisperModeSaved" }
 -- True once this addon has looked for Tweaks Forever's saved settings. Kept in NatterForeverDB.
 local FLAG = "importedFromTweaks"
 
+-- True once this character has logged in with Tweaks Forever loaded beside this addon. Kept in NatterForeverCharDB.
+local HISTORY_FLAG = "movedHistoryFromTweaks"
+
 -- This addon was first published as Chat Forever, with its saved variables in ChatForeverDB and ChatForeverCharDB.
 -- Another addon uses those names, so a table counts as this addon's only when it carries FLAG, which every login of
 -- the old name wrote. Copies what the new table lacks, once, and the flag stops a second copy.
@@ -87,4 +90,33 @@ function ns.ImportTweaksPlayers(char, source)
 		char.chatPlayers = source.chatPlayers
 	end
 	char[FLAG] = true
+end
+
+-- Move this character's saved chat lines from Tweaks Forever, so Tweaks does not replay or clear the same lines on its
+-- own login. On the first move Tweaks' lines are older than anything saved here and go above it. After that, Tweaks
+-- only saves lines while this addon is disabled, so its lines are newer and go below what is already saved here. The
+-- flag waits for a login with Tweaks loaded: lines it saved before it was disabled are still the older ones.
+---@param char table this addon's per-character saved variables
+---@param source table<string, any>? the other addon's per-character saved variables
+function ns.ImportTweaksHistory(char, source)
+	if type(char) ~= "table" or type(source) ~= "table" then
+		return
+	end
+	local later = char[HISTORY_FLAG]
+	if type(source.chatHistory) == "table" then
+		local history = char.chatHistory or {}
+		for name, lines in pairs(source.chatHistory) do
+			local parts = later and { history[name] or {}, lines } or { lines, history[name] or {} }
+			local merged = {}
+			for _, part in ipairs(parts) do
+				for _, line in ipairs(part) do
+					merged[#merged + 1] = line
+				end
+			end
+			history[name] = merged
+		end
+		char.chatHistory = history
+		source.chatHistory = nil
+	end
+	char[HISTORY_FLAG] = true
 end
