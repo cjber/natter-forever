@@ -35,6 +35,13 @@ function Model.Divider()
 	return CreateAtlasMarkup("communities-chat-date-line", 165, 8, 0, 3)
 end
 
+---@param body string
+---@return boolean
+local function IsDivider(body)
+	local divider = Model.Divider()
+	return body:sub(1, #divider) == divider
+end
+
 -- The newest `CAP` lines, oldest first.
 ---@param lines CFChatHistoryLine[]
 ---@return CFChatHistoryLine[]
@@ -69,7 +76,7 @@ function Model.Read(frame)
 				secret = true
 			end
 		end
-		if not secret then
+		if not secret and not IsDivider(body) then
 			lines[#lines + 1] = {
 				text = body,
 				r = r,
@@ -101,18 +108,27 @@ function Model.Save()
 	end
 end
 
--- Replay the saved lines above what the client already printed. BackFillMessage puts each line above the frame's
--- current lines, so the divider goes in first and the saved lines after it, newest first: the oldest saved line ends
--- up at the top, then the newest saved line, then the divider, then the login and current-session lines below.
+-- Replay the saved lines above what the client already printed, skipping even the saved dividers. BackFillMessage
+-- puts each line above the frame's current lines, so one divider goes in first and the saved lines after it, newest
+-- first: the oldest saved line ends up at the top, then the newest saved line, then the divider, then the login and
+-- current-session lines below.
 ---@param frame ScrollingMessageFrame
 ---@param lines CFChatHistoryLine[]
 function Model.Show(frame, lines)
-	frame:BackFillMessage(Model.Divider() .. " " .. L["Before your /reload"], 0.5, 0.5, 0.5)
-	for index = #lines, 1, -1 do
-		local line = lines[index]
-		if ns.Readable(line.text) then
-			frame:BackFillMessage(line.text, line.r, line.g, line.b)
+	local shown = {}
+	for _, line in ipairs(lines) do
+		local body = ns.Readable(line.text)
+		if body and not IsDivider(body) then
+			shown[#shown + 1] = line
 		end
+	end
+	if #shown == 0 then
+		return
+	end
+	frame:BackFillMessage(Model.Divider() .. " " .. L["Before your /reload"], 0.5, 0.5, 0.5)
+	for index = #shown, 1, -1 do
+		local line = shown[index]
+		frame:BackFillMessage(line.text, line.r, line.g, line.b)
 	end
 end
 

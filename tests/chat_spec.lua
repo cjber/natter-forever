@@ -17,6 +17,7 @@ end
 
 local features, filters, nameFilters, handlers, timers = {}, {}, {}, {}, {}
 local madeFrames = {}
+local FRAME_LIMIT = 128
 local opened
 local linkHandlers = {}
 local cvars, cvarWrites = { chatClassColorOverride = "1" }, {}
@@ -72,9 +73,15 @@ local function Frame(name)
 	function frame:AddMessage(text, r, g, b, ...)
 		local extra = Pack(...)
 		self.messages[#self.messages + 1] = { text = text, r = r, g = g, b = b, extra = extra }
+		if #self.messages > FRAME_LIMIT then
+			table.remove(self.messages, 1)
+		end
 	end
 	-- A back-filled line goes above the lines the frame already holds, the way ScrollingMessageFrameMixin does it.
 	function frame:BackFillMessage(text, r, g, b, ...)
+		if #self.messages >= FRAME_LIMIT then
+			return
+		end
 		local extra = Pack(...)
 		table.insert(self.messages, 1, { text = text, r = r, g = g, b = b, extra = extra })
 	end
@@ -688,6 +695,16 @@ assert(not box.shown, "the close button hides the copy box")
 
 -- History: 200 lines kept, saved lines skipped when secret, replayed oldest first above the divider.
 local history = ns.ChatHistory
+local function Dividers(frame)
+	local prefix = ns.ChatHistory.Divider()
+	local indices = {}
+	for index, message in ipairs(frame.messages) do
+		if message.text:sub(1, #prefix) == prefix then
+			indices[#indices + 1] = index
+		end
+	end
+	return indices
+end
 local many = {}
 for lineIndex = 1, 250 do
 	many[lineIndex] = { text = tostring(lineIndex), r = 1, g = 1, b = 1 }
@@ -742,6 +759,134 @@ assert(replayFrame.messages[3].text:find("Before your /reload", 1, true), "the d
 assert(replayFrame.messages[4].text == "login", "the line from login stays below the divider")
 history.Replay()
 assert(#replayFrame.messages == 4, "a second world entry does not replay again")
+
+-- A saved table can hold dividers, such as one moved from Tweaks Forever: replay skips them and adds one fresh
+-- divider.
+do
+	db.chatHistory = true
+	local oldFrame = Frame("ChatFrame4")
+	oldFrame:AddMessage("login", 0.9, 0.9, 0.9)
+	docked = { oldFrame }
+	local prefix = history.Divider()
+	env.NatterForeverCharDB.chatHistory = {
+		ChatFrame4 = {
+			{ text = prefix .. " old divider", r = 1, g = 1, b = 1 },
+			{ text = "older", r = 1, g = 0, b = 0 },
+			{ text = prefix .. " older divider", r = 1, g = 1, b = 1 },
+			{ text = "newer", r = 0, g = 1, b = 0 },
+		},
+	}
+	setfenv(assert(loadfile("Chat/History.lua")), env)("NatterForever", ns)
+	history = ns.ChatHistory
+	history.Replay()
+	local dividers = Dividers(oldFrame)
+	assert(#dividers == 1, "a saved table holding dividers replays with one divider")
+	assert(
+		oldFrame.messages[1].text == "older" and oldFrame.messages[2].text == "newer",
+		"real saved lines keep their order"
+	)
+	assert(dividers[1] == 3, "the fresh divider sits above the login line")
+	assert(oldFrame.messages[4].text == "login", "the login line stays below the divider")
+end
+
+-- A saved table holding only dividers replays nothing at all.
+do
+	db.chatHistory = true
+	local onlyFrame = Frame("ChatFrame4")
+	docked = { onlyFrame }
+	local prefix = history.Divider()
+	env.NatterForeverCharDB.chatHistory = {
+		ChatFrame4 = {
+			{ text = prefix .. " old divider", r = 1, g = 1, b = 1 },
+			{ text = prefix .. " another divider", r = 1, g = 1, b = 1 },
+		},
+	}
+	setfenv(assert(loadfile("Chat/History.lua")), env)("NatterForever", ns)
+	history = ns.ChatHistory
+	history.Replay()
+	assert(#onlyFrame.messages == 0, "a saved table holding only dividers replays nothing")
+end
+
+-- Three save and reload cycles keep every real line once, in order, with one divider above the current session and
+-- no divider saved.
+do
+	db.chatHistory = true
+	local cycleFrame = Frame("ChatFrame4")
+	cycleFrame:AddMessage("session 1", 0.1, 0.1, 0.1)
+	for cycle = 1, 3 do
+		docked = { cycleFrame }
+		env.NatterForeverCharDB.chatHistory = nil
+		history.Save()
+		local savedLines = env.NatterForeverCharDB.chatHistory.ChatFrame4
+		assert(#savedLines == cycle, "no divider is saved in cycle " .. cycle)
+		for index, line in ipairs(savedLines) do
+			assert(line.text == "session " .. index, "saved lines keep their order in cycle " .. cycle)
+		end
+		local nextFrame = Frame("ChatFrame4")
+		nextFrame:AddMessage("session " .. (cycle + 1), 0.2, 0.2, 0.2)
+		docked = { nextFrame }
+		setfenv(assert(loadfile("Chat/History.lua")), env)("NatterForever", ns)
+		history = ns.ChatHistory
+		history.Replay()
+		cycleFrame = nextFrame
+		local dividers = Dividers(cycleFrame)
+		assert(#dividers == 1, "one divider after reload in cycle " .. cycle)
+		assert(#cycleFrame.messages == cycle + 2, "every real line and the divider are there in cycle " .. cycle)
+		for index = 1, cycle do
+			assert(
+				cycleFrame.messages[index].text == "session " .. index,
+				"earlier sessions stay once in order in cycle " .. cycle
+			)
+		end
+		assert(dividers[1] == cycle + 1, "the divider sits directly above the current session in cycle " .. cycle)
+		assert(
+			cycleFrame.messages[cycle + 2].text == "session " .. (cycle + 1),
+			"the current session stays below the divider"
+		)
+	end
+end
+
+-- A full frame of 128 lines saves and replays within the same limit: the newest return and the oldest drop.
+do
+	db.chatHistory = true
+	local fullFrame = Frame("ChatFrame4")
+	for lineIndex = 1, 130 do
+		fullFrame:AddMessage("full " .. lineIndex, 1, 1, 1)
+	end
+	assert(
+		#fullFrame.messages == 128 and fullFrame.messages[1].text == "full 3",
+		"AddMessage keeps the newest 128 lines"
+	)
+	docked = { fullFrame }
+	env.NatterForeverCharDB.chatHistory = nil
+	history.Save()
+	local savedFull = env.NatterForeverCharDB.chatHistory.ChatFrame4
+	assert(
+		#savedFull == 128 and savedFull[1].text == "full 3" and savedFull[128].text == "full 130",
+		"a full frame saves 128 lines"
+	)
+	local replayFull = Frame("ChatFrame4")
+	replayFull:AddMessage("login", 0.9, 0.9, 0.9)
+	docked = { replayFull }
+	setfenv(assert(loadfile("Chat/History.lua")), env)("NatterForever", ns)
+	history = ns.ChatHistory
+	history.Replay()
+	assert(#replayFull.messages == 128, "a full frame replays to 128 lines including the divider and login line")
+	assert(replayFull.messages[1].text == "full 5", "the oldest saved lines drop to make room")
+	assert(replayFull.messages[126].text == "full 130", "the newest saved line returns")
+	local dividers = Dividers(replayFull)
+	assert(#dividers == 1 and dividers[1] == 127, "one divider sits above the login line")
+	assert(replayFull.messages[128].text == "login", "the login line stays at the bottom")
+	docked = { replayFull }
+	env.NatterForeverCharDB.chatHistory = nil
+	history.Save()
+	local resaved = env.NatterForeverCharDB.chatHistory.ChatFrame4
+	assert(#resaved == 127, "saving a full frame skips its divider before the cap")
+	local prefix = history.Divider()
+	for _, line in ipairs(resaved) do
+		assert(line.text:sub(1, #prefix) ~= prefix, "the divider is not saved from a full frame")
+	end
+end
 
 -- Timestamps: the link row opens the game's own Chat Timestamps setting.
 db.chatTimestamps = true
