@@ -13,7 +13,7 @@ ns.Feature({
 	category = "Chat",
 	section = "Messages",
 	name = "Chat history after a reload",
-	tooltip = "The last 200 lines of each chat window come back after a reload or logging out, above a Before your "
+	tooltip = "Up to 128 lines of each chat window come back after a reload or logging out, above a Before your "
 		.. "/reload line. Kept for this character only, and lines the game keeps secret are left out.",
 	default = false,
 	conflicts = { { addon = "Prat-3.0" }, { addon = "Chattynator" } },
@@ -23,9 +23,9 @@ ns.Feature({
 local Model = {}
 ns.ChatHistory = Model
 
--- Two screens of chat, about what a player reads after a reload. Older lines make the saved variable grow without
--- showing anything a player would scroll back to.
-local CAP = 200
+-- The client's chat frames call SetMaxLines(128), and BackFillMessage does nothing on a full frame. The combat log's
+-- limit is set separately by the client and can be higher, so the cap still applies there.
+local CAP = 128
 
 -- The divider the client's own Communities chat uses for a date: a line 165 by 8 with three texels of padding, the
 -- shape Blizzard_Communities gives it. Its label follows on the same line.
@@ -33,6 +33,13 @@ local CAP = 200
 function Model.Divider()
 	-- art-ok: the client's own chat date line uses this atlas at 165 by 8
 	return CreateAtlasMarkup("communities-chat-date-line", 165, 8, 0, 3)
+end
+
+---@param body string
+---@return boolean
+local function IsDivider(body)
+	local divider = Model.Divider()
+	return body:sub(1, #divider) == divider
 end
 
 -- The newest `CAP` lines, oldest first.
@@ -69,7 +76,7 @@ function Model.Read(frame)
 				secret = true
 			end
 		end
-		if not secret then
+		if not secret and not IsDivider(body) then
 			lines[#lines + 1] = {
 				text = body,
 				r = r,
@@ -101,18 +108,27 @@ function Model.Save()
 	end
 end
 
--- Replay the saved lines above what the client already printed. BackFillMessage puts each line above the frame's
--- current lines, so the divider goes in first and the saved lines after it, newest first: the oldest saved line ends
--- up at the top, then the newest saved line, then the divider, then the login and current-session lines below.
+-- Replay the saved lines above what the client already printed, skipping even the saved dividers. BackFillMessage
+-- puts each line above the frame's current lines, so one divider goes in first and the saved lines after it, newest
+-- first: the oldest saved line ends up at the top, then the newest saved line, then the divider, then the login and
+-- current-session lines below.
 ---@param frame ScrollingMessageFrame
 ---@param lines CFChatHistoryLine[]
 function Model.Show(frame, lines)
-	frame:BackFillMessage(Model.Divider() .. " " .. L["Before your /reload"], 0.5, 0.5, 0.5)
-	for index = #lines, 1, -1 do
-		local line = lines[index]
-		if ns.Readable(line.text) then
-			frame:BackFillMessage(line.text, line.r, line.g, line.b)
+	local shown = {}
+	for _, line in ipairs(lines) do
+		local body = ns.Readable(line.text)
+		if body and not IsDivider(body) then
+			shown[#shown + 1] = line
 		end
+	end
+	if #shown == 0 then
+		return
+	end
+	frame:BackFillMessage(Model.Divider() .. " " .. L["Before your /reload"], 0.5, 0.5, 0.5)
+	for index = #shown, 1, -1 do
+		local line = shown[index]
+		frame:BackFillMessage(line.text, line.r, line.g, line.b)
 	end
 end
 

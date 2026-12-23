@@ -37,7 +37,7 @@ The first image is a generated preview of the Natter Forever UI. The others are 
 - **Whisper tabs.** Each person who whispers you gets a tab with an unread count, and the window starts with a line saying when you last grouped with them.
 - **Player card.** Hovering a name shows what the game knows about that player and how many whispers you have exchanged.
 - **Bag item picker.** Type `[` and a few letters to list matching bag items. Enter links the chosen item and sends the line.
-- **Chat history.** The last 200 lines of each chat window come back after a reload or logging out, for this character only.
+- **Chat history.** Up to 128 lines of each chat window come back after a reload or logging out, for this character only.
 
 ## Usage
 
