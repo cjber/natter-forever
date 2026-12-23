@@ -1,10 +1,10 @@
 {
-  "input_digest": "449d16868971d06a1df16e538f57888c23651aab4eca671a0f97208d64e860f2",
-  "runtime_sha256": "449d16868971d06a1df16e538f57888c23651aab4eca671a0f97208d64e860f2",
-  "candidate": "5269d40f8ed5a2dcc58e6b90658ae3d4c457915d2c3331aa96d796ca25a1c638",
-  "client_build": "1.60.1.71542 (Interface 16001)",
+  "input_digest": "aa01dc4995ef38b60e7974a335a64147a2f2ebaff579694939fb83b4ef751d28",
+  "runtime_sha256": "aa01dc4995ef38b60e7974a335a64147a2f2ebaff579694939fb83b4ef751d28",
+  "candidate": "b82648bf19ebb1de98fcd48e81a81bd4c86449c97d8ed0b5d8969facab911988",
+  "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "ca27be60dab122dc5415c6780905b272068cedf8",
+  "source_commit": "4cd36eca49271b2afd0d8a6a410dc53b45b9c18a",
   "flows": [
     {
       "name": "saved-chat",
@@ -16,8 +16,8 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/3b58d0aa55f2d0bf867666b5f18458aa/raw/59f42b198f6e3e2b029402812a7ea7afe9711a43/1-saved-chat.png",
-      "sha256": "65a39e13545f9964491e165cb32d20ffb29f49a6bbe07dcf52ce372270bc69c2"
+      "url": "https://gist.githubusercontent.com/cjber/a852027e1c68abba8f3cfbded94c5ed8/raw/6f1224f467680a329508b4257dc8c861e3c58931/1-saved-chat.png",
+      "sha256": "107d8d1689b6e4ec32850522e01a093e0eb6317247acd5dc01610afc2b95a164"
     }
   ]
 }
