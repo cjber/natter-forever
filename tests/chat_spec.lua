@@ -771,10 +771,20 @@ ns.Active = function(key)
 	end
 	return active(key)
 end
+local onSettingChanged, settingChanged = ns.OnSettingChanged, nil
+ns.OnSettingChanged = function(_, fn)
+	settingChanged = fn
+end
 setfenv(assert(loadfile("Chat/History.lua")), env)("NatterForever", ns)
+ns.OnSettingChanged = onSettingChanged
 ns.ChatHistory.Replay()
 assert(#conflictFrame.messages == 0, "a conflicting addon stops the replay")
 assert(env.NatterForeverCharDB.chatHistory == keptHistory, "a conflicting addon keeps the saved lines")
+settingChanged()
+assert(env.NatterForeverCharDB.chatHistory == keptHistory, "a setting change beside a conflicting addon keeps them")
+db.chatHistory = false
+settingChanged()
+assert(env.NatterForeverCharDB.chatHistory == nil, "turning history off clears the saved lines")
 ns.Active = active
 
 -- Before PLAYER_LOGIN the client fires ADDON_LOADED for every addon that loads after this one, while ns.db is still
