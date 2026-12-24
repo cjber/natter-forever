@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
       # Every Lua tool version lives in this checkout's tools/toolchain.json, which the action reads, then installs
       # and verifies each pin from: LuaJIT, luac5.1, luacheck and StyLua here.
-      - uses: cjber/forever-core/.github/actions/toolchain@bef9a85a882c1bbf50539d3fccaba6ce75b7d939 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@3064a57ffe3f3a1dbe7b93439e254b902669a456 # main
         with:
           tools: lua stylua
       - run: luacheck .
@@ -93,7 +93,7 @@ jobs:
           persist-credentials: false
       # tools/check_locales.py parses each translation with LuaJIT; LuaLS checks every TOC-loaded file. Both are pins
       # in this checkout's tools/toolchain.json.
-      - uses: cjber/forever-core/.github/actions/toolchain@bef9a85a882c1bbf50539d3fccaba6ce75b7d939 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@3064a57ffe3f3a1dbe7b93439e254b902669a456 # main
         with:
           tools: lua luals wowlua_ls
       - run: tools/typecheck.sh
@@ -165,7 +165,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # gitleaks is pinned in tools/toolchain.json.
-      - uses: cjber/forever-core/.github/actions/toolchain@bef9a85a882c1bbf50539d3fccaba6ce75b7d939 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@3064a57ffe3f3a1dbe7b93439e254b902669a456 # main
         with:
           tools: gitleaks
       - run: gitleaks git --redact --no-banner .
@@ -195,7 +195,7 @@ jobs:
           path: forever-core
           persist-credentials: false
       # The package gate parses and runs Lua, so it needs the pinned LuaJIT and luac5.1 from tools/toolchain.json.
-      - uses: cjber/forever-core/.github/actions/toolchain@bef9a85a882c1bbf50539d3fccaba6ce75b7d939 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@3064a57ffe3f3a1dbe7b93439e254b902669a456 # main
         with:
           tools: lua
       # .pkgmeta's manual changelog, which the release fills with the version's entry.
@@ -216,7 +216,7 @@ jobs:
         run: python3 -m tools.forever_tools.gazette prepare "$RUNNER_TEMP/gazette-changelog.md"
       - name: Generate the Addon Gazette provider
         if: steps.gazette.outputs.run == 'true'
-        uses: simonjacknine/addongazette@17ffbfcdfa647b8e4020a7a45257c8724d30198c # v1.5.1
+        uses: simonjacknine/addongazette@e92ba0f1aa6ab46d6a1b0e6fb61120034f6ccdd7 # v1.5.2
         with:
           mode: generate
           packager: bigwigs
@@ -231,7 +231,7 @@ jobs:
           args: -d
       - name: Check the Addon Gazette provider in the ZIP
         if: steps.gazette.outputs.run == 'true'
-        uses: simonjacknine/addongazette@17ffbfcdfa647b8e4020a7a45257c8724d30198c # v1.5.1
+        uses: simonjacknine/addongazette@e92ba0f1aa6ab46d6a1b0e6fb61120034f6ccdd7 # v1.5.2
         with:
           mode: verify-zip
           packager: bigwigs
