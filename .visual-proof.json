@@ -1,67 +1,45 @@
 {
-  "input_digest": "ad79903867035d2314f3caedfc1698762a2f45151132c02e69cd5c4905ee873e",
-  "runtime_sha256": "ad79903867035d2314f3caedfc1698762a2f45151132c02e69cd5c4905ee873e",
-  "candidate": "011d2490f405856fa4ca8970d7ff7d3c51fd0190ce60da6e0746918b50d311da",
+  "input_digest": "51480ed2d5ad8dbc12a9d2f546816c1078755a96c52f5973fdcb1c0268732da2",
+  "runtime_sha256": "51480ed2d5ad8dbc12a9d2f546816c1078755a96c52f5973fdcb1c0268732da2",
+  "candidate": "a8cd421911de4477173891bfe25fb9af617f51e667a7f479baf7c7760ccb4527",
   "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "d990815b63544a77d2077f73d96313e9c95f1494",
+  "source_commit": "534cea9656fed5b2b6b9e3cbeda7b2f7af2d3c41",
   "flows": [
     {
-      "name": "setting",
+      "name": "settings-page",
       "steps": [
-        "sha256:2bf4617afe0885929020a9d221431d5184eb158130b13549a53f59f416d190db history-setting.lua"
+        "sha256:e47ae3eb3265b1eeff33c667a8532e7b3aa2784ecc0ba843180aa7f94c6082e4 settings-page.lua"
       ],
       "result": "pass"
     },
     {
-      "name": "history start",
+      "name": "settings-whispers",
       "steps": [
-        "sha256:87bddebeaedfd13492f31850c0f4c1a9542131f1e8e0cb4e51d88434293aa4e7 history-start.lua"
+        "sha256:1abf3d5ff49d7be9e118ac167133a48b2ff9caf44559e2b5754823579ed016bd settings-whispers.lua"
       ],
       "result": "pass"
     },
     {
-      "name": "history reload 1",
+      "name": "report",
       "steps": [
-        "sha256:23c192d42b2199eb5ef8d2b743adc81c6413b628e6f67dca8f109e1f6ee67b53 history-reload.lua"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "history reload 2",
-      "steps": [
-        "sha256:23c192d42b2199eb5ef8d2b743adc81c6413b628e6f67dca8f109e1f6ee67b53 history-reload.lua"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "history reload 3",
-      "steps": [
-        "sha256:23c192d42b2199eb5ef8d2b743adc81c6413b628e6f67dca8f109e1f6ee67b53 history-reload.lua"
+        "sha256:1f1a415741b7b841bba99adb9dd9c57c938d7e49882aff33eaacca2113b6a614 report.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/1ea099d02386da8132a0b0b30f72b385/raw/a9c39e4c2ab0bbd332dc701f354d3957a4c4d168/1-setting.png",
-      "sha256": "846a364de4025792a98415e0d9461220980826d0df078df80beb53b8010c31eb"
+      "url": "https://gist.githubusercontent.com/cjber/a9f72dde98511e9c1865cfecd92a3f84/raw/12ca6f1727819946077350ec6485862c2234253e/1-settings-page.png",
+      "sha256": "8aa9f14b4c86a3ce72c5be3c3296efba370ef5310276aa06a28ee91dd3e4142c"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/1ea099d02386da8132a0b0b30f72b385/raw/a9c39e4c2ab0bbd332dc701f354d3957a4c4d168/2-history-start.png",
-      "sha256": "65fb57e372080e1bb0ae942fd73653813e684e8bbd8913688676789192f974c6"
+      "url": "https://gist.githubusercontent.com/cjber/a9f72dde98511e9c1865cfecd92a3f84/raw/12ca6f1727819946077350ec6485862c2234253e/2-settings-whispers.png",
+      "sha256": "b3d88a8ce39077fe8b9a3460eb3d56246a89d04a51ca308335ee3f6593a9d5c4"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/1ea099d02386da8132a0b0b30f72b385/raw/a9c39e4c2ab0bbd332dc701f354d3957a4c4d168/3-history-reload-1.png",
-      "sha256": "9cfe4fb79d0b395714b971da21379459c028d6376edb52bc0009e50808d9a6ac"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/1ea099d02386da8132a0b0b30f72b385/raw/a9c39e4c2ab0bbd332dc701f354d3957a4c4d168/4-history-reload-2.png",
-      "sha256": "ed07b280b1c40711782b2d63bc98d4f9dd83d839d7bd2c200ce3a2c2d1e33f3e"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/1ea099d02386da8132a0b0b30f72b385/raw/a9c39e4c2ab0bbd332dc701f354d3957a4c4d168/5-history-reload-3.png",
-      "sha256": "1397e7f552703e08f22f584c5de64bd8e8bc9a0a3c001c5f642324cff23abe68"
+      "url": "https://gist.githubusercontent.com/cjber/a9f72dde98511e9c1865cfecd92a3f84/raw/12ca6f1727819946077350ec6485862c2234253e/3-report.png",
+      "sha256": "5cd4f4399222bbe10fbfb01dba0eb94a40c08e19418c5849ddb533050f07c5c0"
     }
   ]
 }
