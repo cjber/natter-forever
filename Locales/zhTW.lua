@@ -7,7 +7,7 @@ end
 local L = ns.L
 
 L["%s %s"] = "%s %s"
-L["%s (%d)"] = "%s (%d)"
+L["(%d) %s"] = "(%d) %s"
 L["%s already does this, so it is off here."] = "%s已經提供此功能，所以這裡已關閉。"
 L["%s could not start. Reinstall %s to fix this."] = "%s 無法啟動。請重新安裝 %s 以解決此問題。" -- mt
 L["%s needs ForeverCore. Install it from CurseForge, or choose Reinstall on ForeverCore in the CurseForge app."] = "%s需要 ForeverCore。請從 CurseForge 安裝，或在 CurseForge 應用程式中為 ForeverCore 選擇重新安裝。" -- mt
@@ -18,7 +18,7 @@ L["%s: the installed ForeverCore is another addon (%s). Remove it and install Fo
 L["A chat line from another player that names your character as a whole word gets a small chat icon at its start and your name in the game's normal colour. No sound plays and no line is added."] = "如果其他玩家的聊天訊息把你的角色名稱當作完整詞語提及，該訊息開頭會顯示一個小聊天圖示，你的名字會使用遊戲的一般顏色。不會播放音效，也不會新增額外訊息。"
 L["A small picture of the item appears before each item link in chat, so a trade or a loot link is recognised at a glance. Quest, spell and other links are left alone."] = "聊天中每個物品連結前會顯示物品的小圖示，讓人一眼認出交易或拾取連結。任務、法術和其他連結保持不變。"
 L["A web address in chat shows as a light blue link. Clicking it opens a small box with the address selected, ready to copy, because the game cannot open a browser itself."] = "聊天中的網址會顯示為淺藍色連結。點擊後會開啟一個小方框，網址已選取，可直接複製，因為遊戲本身無法開啟瀏覽器。"
-L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, after the player's name, such as Thrall (3). The game's own glow marks a new whisper as before."] = "未讀的悄悄話標籤會在玩家名字後顯示自上次開啟以來收到的悄悄話數量，例如 Thrall (3)。遊戲本身的閃光仍會標記新的悄悄話。"
+L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, before the player's name, such as (3) Thrall. The game's own glow marks a new whisper as before."] = "未讀的悄悄話標籤會在玩家名字前顯示自上次開啟以來收到的悄悄話數量，例如 (3) Thrall。遊戲本身的閃光仍會標記新的悄悄話。"
 L["A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen. Nothing is added when you have never grouped with them."] = "悄悄話視窗會以一行灰字開頭，說明本角色所見你上次與該玩家組隊的時間和地點。從未組隊時不新增任何內容。"
 L["Before your /reload"] = "在你 /reload 之前"
 L["Chat"] = "聊天"

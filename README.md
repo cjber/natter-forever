@@ -53,7 +53,7 @@ under Options > AddOns > Natter Forever.
 - **Mention marker.** A line from another player that names your character as a whole word gets a small chat icon at its start and your name in the game's normal colour. No sound plays.
 - **Clickable web links.** A web address in chat shows as a light blue link. Clicking it opens a small box with the address selected, ready to copy.
 - **Whisper tabs.** Every person who whispers you gets their own tab, using the game's own New Whispers setting. Turning this off puts your previous setting back.
-- **Unread whispers on tabs.** A whisper tab you are not reading shows how many whispers have arrived since you last opened it, such as `Thrall (3)`.
+- **Unread whispers on tabs.** A whisper tab you are not reading shows how many whispers have arrived since you last opened it, such as `(3) Thrall`.
 - **Last grouped with.** A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen.
 - **Player card on hover.** Hovering a player's name shows their level, race and class when the game knows them, their guild and zone, when you last grouped with them, and how many whispers you have exchanged.
 - **Link items from your bags.** Type `[` and a few letters in any chat box to list matching bag items. Up and Down or Tab and Shift-Tab choose one, Enter puts the link in and sends the line, and a click puts it in so you can keep typing.

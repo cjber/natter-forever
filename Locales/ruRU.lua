@@ -7,7 +7,7 @@ end
 local L = ns.L
 
 L["%s %s"] = "%s %s"
-L["%s (%d)"] = "%s (%d)"
+L["(%d) %s"] = "(%d) %s"
 L["%s already does this, so it is off here."] = "%s уже делает это, поэтому здесь выключено."
 L["%s could not start. Reinstall %s to fix this."] = "Не удалось запустить %s. Переустановите %s, чтобы исправить это." -- mt
 L["%s needs ForeverCore. Install it from CurseForge, or choose Reinstall on ForeverCore in the CurseForge app."] = "Для %s требуется ForeverCore. Установите его с CurseForge или выберите «Переустановить» для ForeverCore в приложении CurseForge." -- mt
@@ -18,7 +18,7 @@ L["%s: the installed ForeverCore is another addon (%s). Remove it and install Fo
 L["A chat line from another player that names your character as a whole word gets a small chat icon at its start and your name in the game's normal colour. No sound plays and no line is added."] = "Строка чата от другого игрока, в которой имя вашего персонажа стоит отдельным словом, получает маленький значок чата в начале и ваше имя обычным цветом игры. Звук не играет, и отдельная строка не добавляется."
 L["A small picture of the item appears before each item link in chat, so a trade or a loot link is recognised at a glance. Quest, spell and other links are left alone."] = "Перед каждой ссылкой на предмет в чате появляется маленькое изображение предмета, чтобы ссылку на торговлю или добычу было видно сразу. Ссылки на задания, заклинания и другие не меняются."
 L["A web address in chat shows as a light blue link. Clicking it opens a small box with the address selected, ready to copy, because the game cannot open a browser itself."] = "Веб-адрес в чате показывается светло-синей ссылкой. При нажатии открывается небольшое окно с выделенным адресом, готовым к копированию, потому что игра не может открыть браузер."
-L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, after the player's name, such as Thrall (3). The game's own glow marks a new whisper as before."] = "Вкладка шёпота, которую вы не читаете, показывает после имени игрока, сколько шёпотов пришло с тех пор, как вы её последний раз открывали, например Thrall (3). Собственное свечение игры по-прежнему отмечает новый шёпот."
+L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, before the player's name, such as (3) Thrall. The game's own glow marks a new whisper as before."] = "Вкладка шёпота, которую вы не читаете, показывает перед именем игрока, сколько шёпотов пришло с тех пор, как вы её последний раз открывали, например (3) Thrall. Собственное свечение игры по-прежнему отмечает новый шёпот."
 L["A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen. Nothing is added when you have never grouped with them."] = "Окно шёпота начинается с серой строки о том, когда вы последний раз были в группе с этим игроком и где, по тому, что видел этот персонаж. Если вы никогда не были с ним в группе, строка не добавляется."
 L["Before your /reload"] = "До вашего /reload"
 L["Chat"] = "Чат"

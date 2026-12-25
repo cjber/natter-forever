@@ -10,7 +10,6 @@ end
 local L = ns.L
 
 L["%s %s"] = "%s %s"
-L["%s (%d)"] = "%s (%d)"
 L["%s already does this, so it is off here."] = "%s already does this, so it is off here."
 L["%s could not start. Reinstall %s to fix this."] = "%s could not start. Reinstall %s to fix this."
 L["%s needs ForeverCore. Install it from CurseForge, or choose Reinstall on ForeverCore in the CurseForge app."] = "%s needs ForeverCore. Install it from CurseForge, or choose Reinstall on ForeverCore in the CurseForge app."
@@ -18,10 +17,11 @@ L["%s: %s are out of date. Update them to fix this."] = "%s: %s are out of date.
 L["%s: %s is out of date. Update it to fix this."] = "%s: %s is out of date. Update it to fix this."
 L["%s: ForeverCore is turned off. Enable it in the AddOns list to fix this."] = "%s: ForeverCore is turned off. Enable it in the AddOns list to fix this."
 L["%s: the installed ForeverCore is another addon (%s). Remove it and install ForeverCore from CurseForge."] = "%s: the installed ForeverCore is another addon (%s). Remove it and install ForeverCore from CurseForge."
+L["(%d) %s"] = "(%d) %s"
 L["A chat line from another player that names your character as a whole word gets a small chat icon at its start and your name in the game's normal colour. No sound plays and no line is added."] = "A chat line from another player that names your character as a whole word gets a small chat icon at its start and your name in the game's normal colour. No sound plays and no line is added."
 L["A small picture of the item appears before each item link in chat, so a trade or a loot link is recognised at a glance. Quest, spell and other links are left alone."] = "A small picture of the item appears before each item link in chat, so a trade or a loot link is recognised at a glance. Quest, spell and other links are left alone."
 L["A web address in chat shows as a light blue link. Clicking it opens a small box with the address selected, ready to copy, because the game cannot open a browser itself."] = "A web address in chat shows as a light blue link. Clicking it opens a small box with the address selected, ready to copy, because the game cannot open a browser itself."
-L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, after the player's name, such as Thrall (3). The game's own glow marks a new whisper as before."] = "A whisper tab you are not reading shows how many whispers have arrived since you last opened it, after the player's name, such as Thrall (3). The game's own glow marks a new whisper as before."
+L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, before the player's name, such as (3) Thrall. The game's own glow marks a new whisper as before."] = "A whisper tab you are not reading shows how many whispers have arrived since you last opened it, before the player's name, such as (3) Thrall. The game's own glow marks a new whisper as before."
 L["A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen. Nothing is added when you have never grouped with them."] = "A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen. Nothing is added when you have never grouped with them."
 L["Before your /reload"] = "Before your /reload"
 L["Chat"] = "Chat"
