@@ -15,7 +15,7 @@ ns.Feature({
 	section = "Whispers",
 	name = "Unread whispers on tabs",
 	tooltip = "A whisper tab you are not reading shows how many whispers have arrived since you last opened it, "
-		.. "after the player's name, such as Thrall (3). The game's own glow marks a new whisper as before.",
+		.. "before the player's name, such as (3) Thrall. The game's own glow marks a new whisper as before.",
 	default = false,
 	conflicts = { { addon = "WIM" }, { addon = "Prat-3.0" } },
 })
@@ -27,8 +27,9 @@ local Model = {}
 ---@type table<ScrollingMessageFrame, integer>
 local counts = {}
 
--- The tab text: the client's own name for the window, then the count. The name is read from the frame each time so
--- a reused window and a renamed partner keep the client's name. The tab keeps the width the client gave it: a
+-- The tab text: the count, then the client's own name for the window, so a long name is what the tab cuts off and
+-- never the count. The name is read from the frame each time so a reused window and a renamed partner keep the
+-- client's name. The tab keeps the width the client gave it: a
 -- whisper tab's name may be a secret value, so FCF_SetWindowName and FCFDock_UpdateTabs size it from a fixed set of
 -- widths with FCF_SetTabFixedWidth, never from its text. Measuring the text here to widen the tab would leak the
 -- name's width and leave the dock's next tab at its old position.
@@ -40,7 +41,7 @@ function Model.Render(frame)
 		return
 	end
 	local count = counts[frame]
-	tab:SetText(count and count > 0 and L["%s (%d)"]:format(name, count) or name)
+	tab:SetText(count and count > 0 and L["(%d) %s"]:format(count, name) or name)
 end
 
 -- The tab is being read: forget its count and put the client's name back.

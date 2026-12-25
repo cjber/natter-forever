@@ -399,20 +399,20 @@ whisperTab.text = "Thrall"
 env.FCF_SetTemporaryWindowType(whisper, "WHISPER", "THRALL")
 selected = general
 Fire("CHAT_MSG_WHISPER", whisper, "one", "Thrall", "", "", "", "", 0, 0, "", 0, 2)
-assert(whisperTab.text == "Thrall (1)", "an unselected whisper tab counts its first whisper")
+assert(whisperTab.text == "(1) Thrall", "an unselected whisper tab counts its first whisper")
 Fire("CHAT_MSG_WHISPER", whisper, "two", "Thrall", "", "", "", "", 0, 0, "", 0, 3)
-assert(whisperTab.text == "Thrall (2)", "the count goes up")
+assert(whisperTab.text == "(2) Thrall", "the count goes up")
 Fire("CHAT_MSG_WHISPER", general, "three", "Thrall", "", "", "", "", 0, 0, "", 0, 4)
-assert(whisperTab.text == "Thrall (2)", "a whisper to another frame does not count")
+assert(whisperTab.text == "(2) Thrall", "a whisper to another frame does not count")
 selected = whisper
 Fire("CHAT_MSG_WHISPER", whisper, "four", "Thrall", "", "", "", "", 0, 0, "", 0, 5)
-assert(whisperTab.text == "Thrall (2)", "a whisper in the selected tab does not count")
+assert(whisperTab.text == "(2) Thrall", "a whisper in the selected tab does not count")
 assert(#(secured.FCF_Tab_OnClick or {}) == 1, "the client's tab click is hooked")
 secured.FCF_Tab_OnClick[1](whisperTab, "LeftButton")
 assert(whisperTab.text == "Thrall", "selecting the tab clears the count and keeps the client's name")
 selected = general
 Fire("CHAT_MSG_WHISPER", whisper, "five", "Thrall", "", "", "", "", 0, 0, "", 0, 6)
-assert(whisperTab.text == "Thrall (1)", "the count starts again after the tab was read")
+assert(whisperTab.text == "(1) Thrall", "the count starts again after the tab was read")
 db.chatWhisperUnread = false
 settingHandlers.chatWhisperUnread()
 assert(whisperTab.text == "Thrall", "turning the option off puts the client's name back")

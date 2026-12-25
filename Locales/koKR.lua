@@ -7,7 +7,7 @@ end
 local L = ns.L
 
 L["%s %s"] = "%s %s"
-L["%s (%d)"] = "%s (%d)"
+L["(%d) %s"] = "(%d) %s"
 L["%s already does this, so it is off here."] = "%s에서 이미 이 기능을 제공하므로 여기서는 꺼져 있습니다."
 L["%s could not start. Reinstall %s to fix this."] = "%s을(를) 시작할 수 없습니다. 문제를 해결하려면 %s을(를) 다시 설치하세요." -- mt
 L["%s needs ForeverCore. Install it from CurseForge, or choose Reinstall on ForeverCore in the CurseForge app."] = "%s에는 ForeverCore가 필요합니다. CurseForge에서 설치하거나 CurseForge 앱에서 ForeverCore의 재설치를 선택하세요." -- mt
@@ -18,7 +18,7 @@ L["%s: the installed ForeverCore is another addon (%s). Remove it and install Fo
 L["A chat line from another player that names your character as a whole word gets a small chat icon at its start and your name in the game's normal colour. No sound plays and no line is added."] = "다른 플레이어의 채팅 줄에 내 캐릭터 이름이 단어 전체로 나오면 줄 앞에 작은 채팅 아이콘이 붙고 이름이 게임의 기본 색으로 표시됩니다. 소리는 나지 않고 새 줄도 추가되지 않습니다."
 L["A small picture of the item appears before each item link in chat, so a trade or a loot link is recognised at a glance. Quest, spell and other links are left alone."] = "채팅의 각 아이템 링크 앞에 아이템의 작은 그림이 표시되어 거래나 전리품 링크를 한눈에 알아볼 수 있습니다. 퀘스트, 주문 및 기타 링크는 그대로 둡니다."
 L["A web address in chat shows as a light blue link. Clicking it opens a small box with the address selected, ready to copy, because the game cannot open a browser itself."] = "채팅의 웹 주소가 연한 파란색 링크로 표시됩니다. 클릭하면 주소가 선택된 작은 상자가 열려 복사할 수 있습니다. 게임 자체에서는 브라우저를 열 수 없기 때문입니다."
-L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, after the player's name, such as Thrall (3). The game's own glow marks a new whisper as before."] = "읽지 않은 귓속말 탭에는 마지막으로 열었을 때부터 받은 귓속말 수가 플레이어 이름 뒤에 표시됩니다. 예: Thrall (3). 새 귓속말을 알리는 게임 자체의 빛은 그대로 유지됩니다."
+L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, before the player's name, such as (3) Thrall. The game's own glow marks a new whisper as before."] = "읽지 않은 귓속말 탭에는 마지막으로 열었을 때부터 받은 귓속말 수가 플레이어 이름 앞에 표시됩니다. 예: (3) Thrall. 새 귓속말을 알리는 게임 자체의 빛은 그대로 유지됩니다."
 L["A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen. Nothing is added when you have never grouped with them."] = "귓속말 창은 이 캐릭터가 본 범위에서 그 플레이어와 마지막으로 그룹을 맺은 때와 장소를 회색 줄로 먼저 보여 줍니다. 함께 그룹을 맺은 적이 없으면 아무것도 추가하지 않습니다."
 L["Before your /reload"] = "내 /reload 전"
 L["Chat"] = "채팅"

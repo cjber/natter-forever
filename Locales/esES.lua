@@ -7,7 +7,7 @@ end
 local L = ns.L
 
 L["%s %s"] = "%s %s"
-L["%s (%d)"] = "%s (%d)"
+L["(%d) %s"] = "(%d) %s"
 L["%s already does this, so it is off here."] = "%s ya hace esto, así que aquí está desactivado."
 L["%s could not start. Reinstall %s to fix this."] = "%s no pudo iniciarse. Reinstala %s para solucionarlo." -- mt
 L["%s needs ForeverCore. Install it from CurseForge, or choose Reinstall on ForeverCore in the CurseForge app."] = "%s necesita ForeverCore. Instálalo desde CurseForge o elige Reinstalar en ForeverCore en la aplicación de CurseForge." -- mt
@@ -18,7 +18,7 @@ L["%s: the installed ForeverCore is another addon (%s). Remove it and install Fo
 L["A chat line from another player that names your character as a whole word gets a small chat icon at its start and your name in the game's normal colour. No sound plays and no line is added."] = "Una línea de chat de otro jugador que nombra a tu personaje como palabra completa recibe un pequeño icono de chat al principio y tu nombre en el color normal del juego. No suena nada ni se añade ninguna línea."
 L["A small picture of the item appears before each item link in chat, so a trade or a loot link is recognised at a glance. Quest, spell and other links are left alone."] = "Aparece una pequeña imagen del objeto antes de cada enlace de objeto en el chat, para reconocer de un vistazo un enlace de comercio o de botín. Los enlaces de misión, hechizo y otros no se tocan."
 L["A web address in chat shows as a light blue link. Clicking it opens a small box with the address selected, ready to copy, because the game cannot open a browser itself."] = "Una dirección web en el chat se muestra como un enlace azul claro. Al hacer clic se abre un cuadro pequeño con la dirección seleccionada, lista para copiar, porque el juego no puede abrir un navegador."
-L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, after the player's name, such as Thrall (3). The game's own glow marks a new whisper as before."] = "Una pestaña de susurros que no estás leyendo muestra cuántos susurros han llegado desde la última vez que la abriste, tras el nombre del jugador, por ejemplo Thrall (3). El brillo propio del juego sigue marcando un susurro nuevo como antes."
+L["A whisper tab you are not reading shows how many whispers have arrived since you last opened it, before the player's name, such as (3) Thrall. The game's own glow marks a new whisper as before."] = "Una pestaña de susurros que no estás leyendo muestra cuántos susurros han llegado desde la última vez que la abriste, antes del nombre del jugador, por ejemplo (3) Thrall. El brillo propio del juego sigue marcando un susurro nuevo como antes."
 L["A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen. Nothing is added when you have never grouped with them."] = "Una ventana de susurros empieza con una línea gris que dice cuándo estuviste por última vez en un grupo con ese jugador y dónde, según lo que ha visto este personaje. No se añade nada si nunca has estado en un grupo con esa persona."
 L["Before your /reload"] = "Antes de tu /reload"
 L["Chat"] = "Chat"

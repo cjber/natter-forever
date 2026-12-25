@@ -201,7 +201,7 @@ def lead(ui):
         (f"[G] {brannoc}: route for tonight {web_link('https://example.org/deadmines-route')}", CHAT_TYPE["guild"]),
         (f"[G] {grimwick}: {mention(PLAYER)} can you pull the next pack? I am out of mana", CHAT_TYPE["guild"]),
     ]
-    canvas = chat_frame(ui, rows, ("General", "Combat Log", "Telyra (3)"), "see you at the entrance")
+    canvas = chat_frame(ui, rows, ("General", "Combat Log", "(3) Telyra"), "see you at the entrance")
     return scene(ui, [(canvas, 0, 0)], 8)
 
 
