@@ -12,7 +12,7 @@ Click a web address in chat and it opens selected in a small box, ready to copy.
 
 ![A whisper tab showing an unread count](https://raw.githubusercontent.com/cjber/natter-forever/main/docs/screenshots/whispers.png)
 
-Each person who whispers you gets a tab, and the number after their name counts the whispers you have not read.
+Each person who whispers you gets a tab, and the number before their name counts the whispers you have not read.
 
 ![The player card on hover over a name in chat](https://raw.githubusercontent.com/cjber/natter-forever/main/docs/screenshots/playercard.png)
 
