@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.phrases import PACKAGER_KEYWORD, encode, layout, render, scan
+from tools.phrases import PACKAGER_KEYWORD, encode, layout, render, scan, toc_paths
 
 PATH = Path("Example.lua")
 
@@ -74,6 +74,11 @@ class PhrasesTest(unittest.TestCase):
         self.assertTrue(template.endswith('local L = ns.L\n\nL["B"] = "B"\nL["a"] = "a"\n'))
         self.assertIn('if GetLocale() ~= "deDE" then', template)
 
+    def test_both_client_files_are_scanned(self):
+        paths = toc_paths()
+        self.assertIn(Path("Core/Retail.lua"), paths)
+        self.assertIn(Path("Core/Forever.lua"), paths)
+
     def test_layout(self):
         with tempfile.TemporaryDirectory() as root:
             Path(root, "NatterForever.toc").write_text("## Interface: 16001\nOld.lua\n")
@@ -103,7 +108,9 @@ class PhrasesTest(unittest.TestCase):
                 "Example.toc",
             ]
             for name in names:
-                (root / name).write_text(("## Interface: 16001\n" if name == "Example.toc" else "") + PACKAGER_KEYWORD)
+                (root / name).write_text(
+                    ("## Interface: 16001, 120107\n" if name == "Example.toc" else "") + PACKAGER_KEYWORD
+                )
             found = layout([], names, root)
             self.assertEqual([finding.path.as_posix() for finding in found], ["Runtime.lua", "Example.toc"])
 

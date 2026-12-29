@@ -109,14 +109,17 @@ function Model.Flush()
 	scheduled = false
 	local jobs = pending
 	pending = {}
+	if ns.isRetail and ns.ChatRestricted() then
+		return
+	end
 	for _, job in ipairs(jobs) do
 		local frame = job.frame
-		if frame and frame.TransformMessages then
+		if ns.Usable(frame) and frame.TransformMessages then
 			ns.core.SafeCall("chat header", function()
-				frame:TransformMessages(function(_, _, _, _, _, _, _, _, eventArgs)
-					return type(eventArgs) == "table" and eventArgs[11] == job.lineID
+				frame:TransformMessages(function(...)
+					return Chat.LineArgs(job.lineID, ...) ~= nil
 				end, function(text, r, g, b, ...)
-					if type(text) == "string" then
+					if type(ns.Readable(text)) == "string" then
 						local at = text:find(job.shown, 1, true)
 						if at then
 							text = text:sub(1, at - 1) .. job.short .. text:sub(at + #job.shown)
@@ -132,15 +135,12 @@ end
 -- The channel name as the client itself shows it inside the link: the number prefix and the channel name, with a
 -- Communities channel resolved to the stream's name (`ChatFrameUtil.ResolvePrefixedChannelName`).
 ---@param arg4 string
----@return string
+---@return string?
 local function Shown(arg4)
-	if ChatFrameUtil and ChatFrameUtil.ResolvePrefixedChannelName then
-		local ok, shown = pcall(ChatFrameUtil.ResolvePrefixedChannelName, arg4)
-		if ok and type(shown) == "string" and shown ~= "" then
-			return shown
-		end
+	local shown = ns.Readable(ChatFrameUtil.ResolvePrefixedChannelName(arg4))
+	if type(shown) == "string" and shown ~= "" then
+		return shown
 	end
-	return arg4
 end
 
 -- A numbered channel's line is built from the fourth event argument, but the client reads that argument again after
@@ -161,11 +161,12 @@ local function ChannelFilter(frame, _, ...)
 		return
 	end
 	local short = Model.Channel(arg4)
-	if not short then
+	local shown = short and Shown(arg4)
+	if not short or not shown then
 		return
 	end
 	local link = "|Hchannel:channel:" .. tostring(index) .. "|h["
-	Model.Queue(frame, lineID, link .. Shown(arg4) .. "]|h", link .. short .. "]|h")
+	Model.Queue(frame, lineID, link .. shown .. "]|h", link .. short .. "]|h")
 end
 
 ---@param frame ScrollingMessageFrame
@@ -175,7 +176,7 @@ local function HeaderFilter(frame, event, ...)
 		return
 	end
 	local shown, short = Model.Header(event:sub(10))
-	local lineID = select(11, ...)
+	local lineID = ns.Readable((select(11, ...)))
 	if shown and short and lineID and lineID ~= 0 then
 		Model.Queue(frame, lineID, shown, short)
 	end

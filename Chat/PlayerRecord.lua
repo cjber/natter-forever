@@ -103,7 +103,7 @@ end
 ---@return table<string, CFChatPlayer>?
 local function Write(name)
 	local key = Key(name)
-	local players = Store()
+	local players = key and Store()
 	if not (key and players) then
 		return nil
 	end
@@ -138,8 +138,8 @@ function Record.Grouped(name, zone, at)
 	if not record then
 		return nil
 	end
-	record.time = at or Now()
-	record.zone = zone
+	record.time = ns.Readable(at) or Now()
+	record.zone = ns.Readable(zone)
 	return record
 end
 
@@ -158,7 +158,7 @@ end
 -- The place this character is in: the instance's own name inside one, the zone outside.
 ---@return string?
 function Record.Zone()
-	if IsInInstance and IsInInstance() then
+	if IsInInstance and ns.Readable((IsInInstance())) then
 		local name = GetInstanceInfo and (GetInstanceInfo())
 		name = ns.Readable(name)
 		if type(name) == "string" and name ~= "" then
@@ -180,17 +180,17 @@ function Record.Group()
 	if not me then
 		return
 	end
-	local members = GetNumGroupMembers and GetNumGroupMembers() or 0
+	local members = GetNumGroupMembers and ns.Readable(GetNumGroupMembers()) or 0
 	if members == 0 then
 		return
 	end
-	local raid = IsInRaid and IsInRaid()
+	local raid = IsInRaid and ns.Readable(IsInRaid())
 	local zone = Record.Zone()
 	local at = Now()
 	local written, players
 	for index = 1, members do
 		local unit = (raid and "raid" or "party") .. index
-		if UnitExists(unit) and UnitIsPlayer(unit) then
+		if ns.Readable(UnitExists(unit)) and ns.Readable(UnitIsPlayer(unit)) then
 			local name = Chat.ShortName(ns.Readable(UnitName(unit))) -- multi-value: Readable keeps the name
 			if name and name:lower() ~= me:lower() then
 				local record, key, store = Write(name)

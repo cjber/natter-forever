@@ -1,15 +1,7 @@
 -- luacheck: read globals scenario ADDON
 -- Chat history against the client's real ChatFrame1: replayed lines above one divider across reloads, and the
 -- frame's own 128-line limit shared by the saved lines and the divider.
-local function Namespace(sim)
-	local ns
-	for _, entry in ipairs(sim.loader.addons) do
-		if entry.name == ADDON then
-			ns = entry.ns
-		end
-	end
-	return assert(ns, "Natter Forever loaded")
-end
+local Walk, Namespace = dofile("tests/sim/clients.lua")(scenario, ADDON)
 
 local function Lines(frame)
 	local lines = {}
@@ -38,8 +30,7 @@ local function Reload(sim)
 	return sim:reload()
 end
 
-scenario("Chat history survives three reloads above one divider", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+Walk("Chat history survives three reloads above one divider", function(sim)
 	sim:loadBlizzard("Blizzard_ChatFrameBase")
 	sim:login()
 	local ns = Namespace(sim)
@@ -67,8 +58,7 @@ scenario("Chat history survives three reloads above one divider", function(sim)
 	sim:expectNoErrors(ADDON)
 end)
 
-scenario("Chat history keeps the newest 128 lines on a full frame", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+Walk("Chat history keeps the newest 128 lines on a full frame", function(sim)
 	sim:loadBlizzard("Blizzard_ChatFrameBase")
 	sim:login()
 	local ns = Namespace(sim)

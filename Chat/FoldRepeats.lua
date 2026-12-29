@@ -101,8 +101,8 @@ local function Remove(frame, lineID)
 	if not (lineID and lineID ~= 0 and frame.RemoveMessagesByPredicate) then
 		return
 	end
-	pcall(frame.RemoveMessagesByPredicate, frame, function(_, _, _, _, _, _, _, _, eventArgs)
-		return type(eventArgs) == "table" and eventArgs[11] == lineID
+	frame:RemoveMessagesByPredicate(function(...)
+		return Chat.LineArgs(lineID, ...) ~= nil
 	end)
 end
 
@@ -122,7 +122,7 @@ end
 ---@param arg10 any
 ---@param arg11 any
 local function FoldFilter(frame, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, ...)
-	if not ns.Active(KEY) then
+	if not ns.Active(KEY) or not ns.Usable(frame) then
 		return
 	end
 	local key = Model.Key(event, arg1, arg2, arg8, arg4)

@@ -1,18 +1,9 @@
--- luacheck: read globals scenario ADDON
+-- luacheck: read globals scenario ADDON Sim
 -- Core flow: a player who used the chat options in Tweaks Forever keeps the current settings once, and a later change
 -- there does not overwrite them.
-local function Namespace(sim)
-	local ns
-	for _, entry in ipairs(sim.loader.addons) do
-		if entry.name == ADDON then
-			ns = entry.ns
-		end
-	end
-	return assert(ns, "Natter Forever loaded")
-end
+local Walk, Namespace = dofile("tests/sim/clients.lua")(scenario, ADDON)
 
-scenario("Chat settings from Tweaks Forever are imported once", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+Walk("Chat settings from Tweaks Forever are imported once", function(sim)
 	local G = sim.G
 	-- Tweaks Forever's saved table is already in the client when this addon logs in.
 	G.TweaksForeverDB = {
@@ -37,7 +28,13 @@ scenario("Chat settings from Tweaks Forever are imported once", function(sim)
 	-- The player changes their mind in Tweaks Forever after the copy; a reload does not read it again.
 	G.TweaksForeverDB.chatShortNames = false
 	G.TweaksForeverDB.chatWebLinks = true
-	sim = sim:reload()
+	-- A fresh client with the changed sibling settings in place before PLAYER_LOGIN.
+	local saved = sim:savedState()
+	sim = Sim.new({ flavor = sim.flavor })
+	sim:addon(".", ADDON)
+	sim:foreverCore()
+	sim.G.TweaksForeverDB = G.TweaksForeverDB
+	sim:login({ savedVariables = saved })
 	ns = Namespace(sim)
 	assert(ns.db.chatShortNames == true, "a later Tweaks change does not overwrite this addon")
 	assert(ns.db.chatWebLinks == false, "a newly saved Tweaks key is not copied")

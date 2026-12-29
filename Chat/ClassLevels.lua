@@ -66,7 +66,7 @@ end
 -- had before is kept in the account saved variables, because the CVar is not per character: a /reload or relog while
 -- the option is on must never record this addon's own "0" as their value.
 function Model.Apply()
-	local current = GetCVar(CVAR)
+	local current = ns.Readable(GetCVar(CVAR))
 	if current == nil then
 		return
 	end
@@ -100,7 +100,11 @@ end
 
 ---@param unit string
 local function RememberUnit(unit)
-	if not (UnitExists(unit) and UnitIsPlayer(unit)) then
+	unit = ns.Readable(unit)
+	if not unit then
+		return
+	end
+	if not (ns.Readable(UnitExists(unit)) and ns.Readable(UnitIsPlayer(unit))) then
 		return
 	end
 	Model.Remember(ns.Readable(UnitName(unit)), ns.Readable((UnitLevel(unit)))) -- multi-value: Readable keeps the name
@@ -110,7 +114,7 @@ end
 ---@param level any
 ---@param online any
 local function RememberCharacter(name, level, online)
-	if online then
+	if ns.Readable(online) then
 		Model.Remember(name, level)
 	end
 end
@@ -118,9 +122,9 @@ end
 -- The group's units, including the player. Read on its own so a group change never walks the other lists.
 function Model.RefreshGroup()
 	RememberUnit("player")
-	local members = GetNumGroupMembers and GetNumGroupMembers() or 0
+	local members = GetNumGroupMembers and ns.Readable(GetNumGroupMembers()) or 0
 	if members > 0 then
-		local raid = IsInRaid and IsInRaid()
+		local raid = IsInRaid and ns.Readable(IsInRaid())
 		for index = 1, members do
 			RememberUnit((raid and "raid" or "party") .. index)
 		end
@@ -129,11 +133,10 @@ end
 
 -- The guild roster, read only when there is a guild and the client answers with a roster.
 function Model.RefreshGuild()
-	if not (IsInGuild and IsInGuild()) then
+	if not (IsInGuild and ns.Readable(IsInGuild())) then
 		return
 	end
-	for index = 1, GetNumGuildMembers and GetNumGuildMembers() or 0 do
-		local name, _, _, level = GetGuildRosterInfo(index)
+	for name, level in ns.GuildMembers() do
 		Model.Remember(name, level)
 	end
 end
@@ -143,8 +146,8 @@ function Model.RefreshFriends()
 	if not (C_FriendList and C_FriendList.GetNumFriends and C_FriendList.GetFriendInfoByIndex) then
 		return
 	end
-	for index = 1, C_FriendList.GetNumFriends() do
-		local info = C_FriendList.GetFriendInfoByIndex(index)
+	for index = 1, ns.Readable(C_FriendList.GetNumFriends()) or 0 do
+		local info = ns.Readable(C_FriendList.GetFriendInfoByIndex(index))
 		if info then
 			RememberCharacter(info.name, info.level, info.connected)
 		end
@@ -153,9 +156,9 @@ end
 
 -- The last /who results the client holds.
 function Model.RefreshWho()
-	local who = C_FriendList and C_FriendList.GetNumWhoResults and C_FriendList.GetNumWhoResults() or 0
+	local who = C_FriendList and C_FriendList.GetNumWhoResults and ns.Readable(C_FriendList.GetNumWhoResults()) or 0
 	for index = 1, who do
-		local info = C_FriendList.GetWhoInfo and C_FriendList.GetWhoInfo(index)
+		local info = C_FriendList.GetWhoInfo and ns.Readable(C_FriendList.GetWhoInfo(index))
 		if info then
 			Model.Remember(info.fullName, info.level)
 		end
@@ -188,7 +191,7 @@ local function NameFilter(_, decoratedName, ...)
 end
 
 -- Each event reads only the source it is about. A mouseover fires constantly, so it reads that unit and nothing
--- else; a full guild roster read belongs to GUILD_ROSTER_UPDATE alone.
+-- else. A club can finish loading after the initial guild roster event.
 ---@type table<string, function>
 local EVENTS = {
 	PLAYER_TARGET_CHANGED = function()
@@ -206,6 +209,31 @@ local EVENTS = {
 	WHO_LIST_UPDATE = Model.RefreshWho,
 	PLAYER_ENTERING_WORLD = Model.Refresh,
 }
+
+if ns.isRetail then
+	-- CommunitiesMemberList receives the complete roster and individual member changes separately.
+	local function ClubUpdated(club, member)
+		if
+			ns.ChatRestricted()
+			or not ns.ReadableArgs(club, member)
+			or not club
+			or club ~= ns.Readable(C_Club.GetGuildClubId())
+		then
+			return
+		end
+		if not member then
+			Model.RefreshGuild()
+			return
+		end
+		local info = ns.Readable(C_Club.GetMemberInfo(club, member))
+		if info then
+			Model.Remember(info.name, info.level)
+		end
+	end
+	EVENTS.CLUB_MEMBERS_UPDATED = ClubUpdated
+	EVENTS.CLUB_MEMBER_ADDED = ClubUpdated
+	EVENTS.CLUB_MEMBER_UPDATED = ClubUpdated
+end
 
 for event, handler in pairs(EVENTS) do
 	ns.On(event, handler)

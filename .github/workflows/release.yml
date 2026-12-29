@@ -62,6 +62,16 @@ jobs:
           ref: ${{ steps.target.outputs.commit }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Check the CurseForge project for both games
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from tools.forever_tools.release_check import curseforge_projects
+
+          projects = curseforge_projects(Path.cwd())
+          if len(projects) != 1 or not projects[0].isdecimal() or int(projects[0]) < 1:
+              raise SystemExit("Set one numeric X-Curse-Project-ID in NatterForever.toc for both games")
+          PY
       # A release starts the moment its tag exists, which is normally while that commit's CI push run is still
       # going, so wait for the run here instead of failing on the race. A run that finished without success fails the
       # release at once, and the gate below still publishes only a completed, successful full CI run on main for this
@@ -295,6 +305,7 @@ jobs:
         env:
           archive: ${{ steps.validated.outputs.archive }}
           archive_name: ${{ steps.validated.outputs.archive_name }}
-          archive_label: ${{ steps.target.outputs.tag }}-forever
+          archive_label: ${{ steps.target.outputs.tag }}
           archive_version: ${{ steps.target.outputs.tag }}
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

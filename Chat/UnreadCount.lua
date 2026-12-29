@@ -35,13 +35,19 @@ local counts = {}
 -- name's width and leave the dock's next tab at its old position.
 ---@param frame ScrollingMessageFrame
 function Model.Render(frame)
+	if ns.isRetail and (ns.ChatRestricted() or not ns.Usable(frame)) then
+		return
+	end
 	local tab = Chat.Tab(frame)
 	local name = ns.Readable(frame.name)
-	if not (tab and tab.SetText and type(name) == "string" and name ~= "") then
+	if not (ns.Usable(tab) and tab.SetText and type(name) == "string" and name ~= "") then
 		return
 	end
 	local count = counts[frame]
 	tab:SetText(count and count > 0 and L["(%d) %s"]:format(count, name) or name)
+	if count == 0 then
+		counts[frame] = nil
+	end
 end
 
 -- The tab is being read: forget its count and put the client's name back.
@@ -50,8 +56,22 @@ function Model.Clear(frame)
 	if counts[frame] == nil then
 		return
 	end
-	counts[frame] = nil
+	-- Zero keeps a pending clear if Retail cannot restore the tab label yet.
+	counts[frame] = 0
 	Model.Render(frame)
+end
+
+if ns.isRetail then
+	-- The event also fires before restrictions start. Its state distinguishes that from the end.
+	ns.On("ADDON_RESTRICTION_STATE_CHANGED", function(kind, state)
+		if kind == Enum.AddOnRestrictionType.Chat and state == Enum.AddOnRestrictionState.Inactive then
+			for frame, count in pairs(counts) do
+				if count == 0 then
+					Model.Render(frame)
+				end
+			end
+		end
+	end)
 end
 
 -- Add one whisper to a window the player is not reading. A whisper in the selected window is already read.
@@ -64,9 +84,19 @@ function Model.Add(frame)
 	Model.Render(frame)
 end
 
-local function Filter(frame)
+local function Filter(frame, event, _, sender)
 	if not ns.Active(KEY) then
 		return
+	end
+	-- ChatFrameOverrides runs filters before checking the window's private message targets.
+	if ns.isRetail then
+		if not Chat.IsWhisperWindow(frame) or event ~= "CHAT_MSG_" .. frame.chatType then
+			return
+		end
+		local target = ns.Readable(frame.chatTarget)
+		if type(target) ~= "string" or type(sender) ~= "string" or target:lower() ~= sender:lower() then
+			return
+		end
 	end
 	Model.Add(frame)
 end
@@ -85,7 +115,7 @@ ns.OnSettingChanged(KEY, function()
 	if ns.Active(KEY) then
 		return
 	end
-	for _, frame in ipairs(Chat.Frames()) do
+	for frame in pairs(counts) do
 		Model.Clear(frame)
 	end
 end)
@@ -96,10 +126,11 @@ ns.Init(function()
 	-- FCF_Tab_OnClick is the client's own tab click, after it has selected the window. Hooked, never replaced.
 	if type(FCF_Tab_OnClick) == "function" then
 		hooksecurefunc("FCF_Tab_OnClick", function(tab)
-			if not ns.Active(KEY) then
+			if not ns.Active(KEY) or not ns.Usable(tab) then
 				return
 			end
-			local frame = _G["ChatFrame" .. tab:GetID()]
+			local id = ns.Readable(tab:GetID())
+			local frame = id and _G["ChatFrame" .. id]
 			if frame and Chat.SelectedWindow() == frame then
 				Model.Clear(frame)
 			end

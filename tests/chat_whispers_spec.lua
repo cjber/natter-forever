@@ -245,15 +245,6 @@ local ns = {
 		end,
 	},
 }
-function ns.Readable(value)
-	if not env.canaccessvalue(value) then
-		return nil
-	end
-	return value
-end
-function ns.Usable(frame)
-	return frame ~= nil
-end
 
 -- The card's tooltip: the real GameTooltip's methods the option uses.
 local tooltip = { lines = {} }
@@ -291,6 +282,8 @@ whisperTab.text = "Thrall"
 env.ChatFrame5Tab = whisperTab
 
 for _, path in ipairs({
+	"Core/Secret.lua",
+	"Core/Forever.lua",
 	"Chat/Shared.lua",
 	"Chat/ClassLevels.lua",
 	"Chat/PlayerRecord.lua",

@@ -59,9 +59,9 @@ function Model.Rebuild()
 	local first = BACKPACK_CONTAINER or 0
 	local last = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or first
 	for bag = first, last do
-		local slots = C_Container.GetContainerNumSlots(bag) or 0
+		local slots = ns.Readable(C_Container.GetContainerNumSlots(bag)) or 0
 		for slot = 1, slots do
-			local info = C_Container.GetContainerItemInfo(bag, slot)
+			local info = ns.Readable(C_Container.GetContainerItemInfo(bag, slot))
 			local id = info and ns.Readable(info.itemID)
 			local link = info and ns.Readable(C_Container.GetContainerItemLink(bag, slot))
 			if type(id) == "number" and not seen[id] and type(link) == "string" then
@@ -113,12 +113,25 @@ end
 ---@param editBox EditBox
 ---@return integer? open
 ---@return string? typed
+---@return string? text
+---@return integer? cursor
 local function Context(editBox)
-	local text = editBox:GetText()
+	if
+		ns.isRetail
+		and (
+			ns.ChatRestricted()
+			or not ns.Usable(editBox)
+			or ns.Readable(editBox:HasAnyForbiddenAspects(Enum.ForbiddenAspect.ScriptedInput)) ~= false
+			or not ns.Readable(C_RestrictedActions.CheckAllowProtectedFunctions(editBox, true))
+		)
+	then
+		return nil
+	end
+	local text = ns.Readable(editBox:GetText())
 	if type(text) ~= "string" or text == "" then
 		return nil
 	end
-	local cursor = editBox:GetCursorPosition()
+	local cursor = ns.Readable(editBox:GetCursorPosition())
 	if type(cursor) ~= "number" or cursor < 1 then
 		return nil
 	end
@@ -131,20 +144,7 @@ local function Context(editBox)
 	if typed == "" then
 		return nil
 	end
-	return open, typed
-end
-
--- The edit box's text with the open bracket and what was typed replaced by the item's real link, and the cursor
--- just after the link. Everything before the bracket and after the cursor stays exactly as it was.
----@param editBox EditBox
----@param open integer
----@param item CFChatBagItem
----@return string text
----@return integer cursor
-local function Completed(editBox, open, item)
-	local text = editBox:GetText()
-	local cursor = math.min(editBox:GetCursorPosition(), #text)
-	return text:sub(1, open - 1) .. item.link .. text:sub(cursor + 1), open - 1 + #item.link
+	return open, typed, text, cursor
 end
 
 -- One list frame per chat edit box, made the first time that box needs it and dropped with the box.
@@ -317,12 +317,19 @@ end
 ---@param editBox EditBox
 ---@param item CFChatBagItem
 function Model.Complete(editBox, item)
-	local open = Context(editBox)
-	if not open then
+	local open, typed, input, offset = Context(editBox)
+	if
+		not open
+		or not typed
+		or not input
+		or not offset
+		or (ns.isRetail and not item.lower:find(typed:lower(), 1, true))
+	then
 		Hide(editBox)
 		return
 	end
-	local text, cursor = Completed(editBox, open, item)
+	local text = input:sub(1, open - 1) .. item.link .. input:sub(offset + 1)
+	local cursor = open - 1 + #item.link
 	Hide(editBox)
 	editBox:SetText(text)
 	editBox:SetCursorPosition(cursor)
@@ -346,7 +353,10 @@ local function Changed(editBox, userInput)
 		Hide(editBox)
 		return
 	end
-	if not userInput then
+	if not ns.Readable(userInput) then
+		if ns.isRetail then
+			Hide(editBox)
+		end
 		return
 	end
 	if AutoCompleteBox and AutoCompleteBox:IsShown() and AutoCompleteBox.parent == editBox then
@@ -385,7 +395,7 @@ local hooked = setmetatable({}, { __mode = "k" })
 
 ---@param editBox EditBox?
 local function Hook(editBox)
-	if not (editBox and editBox.HookScript and not hooked[editBox]) then
+	if not Chat.CanHook(editBox) or not editBox or hooked[editBox] then
 		return
 	end
 	hooked[editBox] = true

@@ -60,3 +60,10 @@ TweaksForeverDB = nil
 -- Tweaks Forever's per-character saved variables, read once for this character's player records.
 ---@type table<string, any>?
 TweaksForeverCharDB = nil
+
+-- Retail ForbiddenAspectConstantsDocumentation and SimpleFrameScriptObjectAPIDocumentation.
+---@enum Enum.ForbiddenAspect
+Enum.ForbiddenAspect = { ScriptBindings = 2, ScriptedInput = 64 }
+
+---@class FrameScriptObject
+---@field HasAnyForbiddenAspects fun(self: FrameScriptObject, aspects?: Enum.ForbiddenAspect): boolean

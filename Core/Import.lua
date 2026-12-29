@@ -38,13 +38,39 @@ local HISTORY_FLAG = "movedHistoryFromTweaks"
 -- the old name wrote. Copies what the new table lacks, once, and the flag stops a second copy.
 local MOVED = "movedFromChatForever"
 
+-- A loaded addon can still change the tables it saved. On Retail take a snapshot of readable
+-- fields so a later write there cannot put a private value in this character's records.
+local function Imported(value, visiting)
+	if not ns.isRetail then
+		return value
+	end
+	value = ns.Readable(value)
+	if type(value) ~= "table" then
+		return value
+	end
+	visiting = visiting or {}
+	if visiting[value] then
+		return nil
+	end
+	visiting[value] = true
+	local copy = {}
+	for key, field in pairs(value) do
+		if ns.ReadableArgs(key) and (type(key) == "string" or type(key) == "number") then
+			copy[key] = Imported(field, visiting)
+		end
+	end
+	visiting[value] = nil
+	return copy
+end
+
 ---@param db table this addon's saved variables, account or character
 ---@param old table<string, any>? the global the old name saved, when its addon loaded this session
 function ns.MoveFromChatForever(db, old)
-	if type(db) ~= "table" or db[MOVED] or type(old) ~= "table" or not old[FLAG] then
+	old = ns.Readable(old)
+	if type(db) ~= "table" or db[MOVED] or type(old) ~= "table" or not ns.Readable(old[FLAG]) then
 		return
 	end
-	for key, value in pairs(old) do
+	for key, value in pairs(Imported(old)) do
 		if db[key] == nil then
 			db[key] = value
 		end
@@ -62,15 +88,14 @@ function ns.ImportTweaks(db, source)
 	if type(db) ~= "table" or db[FLAG] then
 		return false
 	end
+	source = ns.Readable(source)
 	if type(source) == "table" then
-		for _, key in ipairs(KEYS) do
-			if source[key] ~= nil then
-				db[key] = source[key]
-			end
-		end
-		for _, key in ipairs(SAVED) do
-			if source[key] ~= nil then
-				db[key] = source[key]
+		for _, keys in ipairs({ KEYS, SAVED }) do
+			for _, key in ipairs(keys) do
+				local value = ns.Readable(source[key])
+				if value ~= nil then
+					db[key] = value
+				end
 			end
 		end
 	end
@@ -86,10 +111,29 @@ function ns.ImportTweaksPlayers(char, source)
 	if type(char) ~= "table" or char[FLAG] then
 		return
 	end
-	if char.chatPlayers == nil and type(source) == "table" and type(source.chatPlayers) == "table" then
-		char.chatPlayers = source.chatPlayers
+	source = ns.Readable(source)
+	if char.chatPlayers == nil and type(source) == "table" then
+		local players = Imported(source.chatPlayers)
+		if type(players) == "table" then
+			char.chatPlayers = players
+		end
 	end
 	char[FLAG] = true
+end
+
+-- Append one readable line at a time. Skipping a private line must leave no hole in the array.
+local function AppendLines(merged, lines)
+	for _, line in ipairs(lines) do
+		if not ns.isRetail then
+			merged[#merged + 1] = line
+		elseif
+			ns.Readable(line)
+			and type(ns.Readable(line.text)) == "string"
+			and ns.ReadableArgs(line.r, line.g, line.b)
+		then
+			merged[#merged + 1] = { text = line.text, r = line.r, g = line.g, b = line.b }
+		end
+	end
 end
 
 -- Move this character's saved chat lines from Tweaks Forever, so Tweaks does not replay or clear the same lines on its
@@ -99,21 +143,22 @@ end
 ---@param char table this addon's per-character saved variables
 ---@param source table<string, any>? the other addon's per-character saved variables
 function ns.ImportTweaksHistory(char, source)
+	source = ns.Readable(source)
 	if type(char) ~= "table" or type(source) ~= "table" then
 		return
 	end
 	local later = char[HISTORY_FLAG]
-	if type(source.chatHistory) == "table" then
+	local incoming = ns.Readable(source.chatHistory)
+	if type(incoming) == "table" then
 		local history = char.chatHistory or {}
-		for name, lines in pairs(source.chatHistory) do
-			local parts = later and { history[name] or {}, lines } or { lines, history[name] or {} }
-			local merged = {}
-			for _, part in ipairs(parts) do
-				for _, line in ipairs(part) do
-					merged[#merged + 1] = line
-				end
+		for name, lines in pairs(incoming) do
+			if ns.ReadableArgs(name, lines) then
+				local existing = history[name] or {}
+				local merged = {}
+				AppendLines(merged, later and existing or lines)
+				AppendLines(merged, later and lines or existing)
+				history[name] = merged
 			end
-			history[name] = merged
 		end
 		char.chatHistory = history
 		source.chatHistory = nil

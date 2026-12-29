@@ -56,34 +56,30 @@ function Model.Keep(lines)
 	return kept
 end
 
--- The lines a frame holds now, oldest first, skipping a line that is or contains a secret value and keeping its
--- colours.
+-- Validate the complete line before copying any part into saved variables. The event payload can
+-- still contain a private name or GUID when the displayed line is ordinary text.
+local function Capture(lines, text, r, g, b, ...)
+	if Chat.ReadableLine(text, r, g, b, ...) and type(text) == "string" and not IsDivider(text) then
+		lines[#lines + 1] = { text = text, r = r, g = g, b = b }
+	end
+end
+
+-- An unavailable window is different from an empty one. Keep its previous history on logout.
 ---@param frame ScrollingMessageFrame
----@return CFChatHistoryLine[]
+---@return CFChatHistoryLine[]?
 function Model.Read(frame)
+	if (ns.isRetail and ns.ChatRestricted()) or not ns.Usable(frame) then
+		return nil
+	end
 	local lines = {}
 	if not (frame.GetNumMessages and frame.GetMessageInfo) then
+		if ns.isRetail then
+			return nil
+		end
 		return lines
 	end
 	for index = 1, frame:GetNumMessages() do
-		local text, r, g, b, _, _, _, _, eventArgs = frame:GetMessageInfo(index)
-		local body = ns.Readable(text)
-		local secret = not body
-		if eventArgs then
-			if not ns.Readable(eventArgs[1]) then
-				secret = true
-			elseif eventArgs[2] ~= nil and not ns.Readable(eventArgs[2]) then
-				secret = true
-			end
-		end
-		if not secret and not IsDivider(body) then
-			lines[#lines + 1] = {
-				text = body,
-				r = r,
-				g = g,
-				b = b,
-			}
-		end
+		Capture(lines, frame:GetMessageInfo(index))
 	end
 	return Model.Keep(lines)
 end
@@ -91,7 +87,7 @@ end
 -- Save the docked frames now. PLAYER_LOGOUT is the last point the frames still hold their lines, on /reload as well
 -- as on logging out, and saved variables are written after it.
 function Model.Save()
-	if not ns.Active(KEY) then
+	if not ns.Active(KEY) or (ns.isRetail and ns.ChatRestricted()) then
 		return
 	end
 	local db = NatterForeverCharDB
@@ -103,7 +99,9 @@ function Model.Save()
 		local name = Chat.Name(frame)
 		if name then
 			local lines = Model.Read(frame)
-			db.chatHistory[name] = #lines > 0 and lines or nil
+			if lines then
+				db.chatHistory[name] = #lines > 0 and lines or nil
+			end
 		end
 	end
 end
@@ -117,8 +115,8 @@ end
 function Model.Show(frame, lines)
 	local shown = {}
 	for _, line in ipairs(lines) do
-		local body = ns.Readable(line.text)
-		if body and not IsDivider(body) then
+		local body = ns.Readable(line) and ns.Readable(line.text)
+		if type(body) == "string" and ns.ReadableArgs(line.r, line.g, line.b) and not IsDivider(body) then
 			shown[#shown + 1] = line
 		end
 	end

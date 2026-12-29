@@ -110,5 +110,9 @@ ChatForeverCharDB = nil
 ---@field ImportTweaksHistory fun(char: table, source: table<string, any>?)
 ---@field MoveFromChatForever fun(db: table, old: table<string, any>?)
 ---@field core ForeverCoreAddon this addon's shared services: its journal, log and report window
+---@field isRetail? boolean
+---@field GuildMembers fun(): (fun(): string?, number?, string?, boolean?)
+---@field ChatRestricted fun(): boolean
+---@field ReadableArgs fun(...: any): boolean
 ---@field Readable fun(value: any): any
 ---@field Usable fun(frame?: Frame): boolean

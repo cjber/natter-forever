@@ -31,7 +31,7 @@ local ICON = "|T%s:0:0:0:0:64:64:5:59:5:59|t " -- art-ok: the registry's square 
 ---@param itemID number
 ---@return string|integer?
 local function Icon(itemID)
-	return C_Item.GetItemIconByID(itemID)
+	return ns.Readable(C_Item.GetItemIconByID(itemID))
 end
 
 -- Put the icon before every item hyperlink's target. Only `|Hitem:` is matched: a spell, quest, achievement or
