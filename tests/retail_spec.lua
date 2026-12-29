@@ -125,6 +125,7 @@ local env = setmetatable({
 		end,
 	},
 	FCF_SetTemporaryWindowType = function() end,
+	FCF_SetWindowName = function() end,
 	hooksecurefunc = function(name, fn)
 		hooks[name] = fn
 	end,
@@ -332,13 +333,51 @@ frame.isTemporary, frame.chatType, frame.chatTarget, frame.name = true, "WHISPER
 hooks.FCF_SetTemporaryWindowType(frame, "WHISPER", secret)
 assert(not caption)
 hooks.FCF_SetTemporaryWindowType(frame, "WHISPER", "READER")
-assert(caption == "Reader")
+assert(not caption, "the client sets the window name")
 for _, fn in ipairs(filters.CHAT_MSG_WHISPER) do
 	fn(frame, "CHAT_MSG_WHISPER", "hi", "Other")
 	fn(frame, "CHAT_MSG_WHISPER", "hi", "Reader", nil, secret)
 	fn(frame, "CHAT_MSG_WHISPER", "hi", "Reader")
 end
 assert(caption == "(1) Reader")
+frame.name, caption = "Updated", "Updated"
+assert(hooks.FCF_SetWindowName, "a masking refresh renames the tab")
+hooks.FCF_SetWindowName(frame)
+table.remove(timers)()
+assert(caption == "(1) Updated", "an updated display name keeps the unread count")
+local function Reuse(name, target, blocked)
+	restricted, frame.name, frame.chatTarget = blocked, name, target
+	caption = name
+	hooks.FCF_SetWindowName(frame)
+	hooks.FCF_SetTemporaryWindowType(frame, "WHISPER", target)
+	restricted, frame.chatTarget = false, name:upper()
+	table.remove(timers)()
+	assert(caption == name, "a pending rename cannot restore the previous count")
+	for _, fn in ipairs(filters.CHAT_MSG_WHISPER) do
+		fn(frame, "CHAT_MSG_WHISPER", "hi", name)
+	end
+	assert(caption == "(1) " .. name, "reused tab starts at one for " .. name .. ", got " .. caption)
+end
+Reuse("Other", "OTHER", true)
+Reuse("Reader", secret, false)
+local scripts = {}
+local fresh = {
+	isTemporary = true,
+	chatType = "WHISPER",
+	HasAnyForbiddenAspects = function()
+		return false
+	end,
+	HookScript = function(_, script)
+		scripts[script] = true
+	end,
+	GetNumMessages = function()
+		return 0
+	end,
+	AddMessage = error,
+}
+restricted = true
+hooks.FCF_SetTemporaryWindowType(fresh, "WHISPER", "Friend")
+assert(scripts.OnHyperlinkEnter and scripts.OnHyperlinkLeave, "player card hooks survive chat restrictions")
 restricted, db.chatWhisperUnread = true, false
 Fire("chatWhisperUnread")
 assert(caption == "(1) Reader")
@@ -400,10 +439,16 @@ local other = {
 			privateTable,
 			{ text = secret },
 			{ text = "private", r = secret },
+			{ text = "private event", event = secret },
+			{ text = "invalid event", event = { secret } },
 			{ text = "last" },
 		},
 	},
 }
+local legacy = {}
+ns.MoveFromChatForever(legacy, { importedFromTweaks = true, chatHistory = other.chatHistory })
+local moved = legacy.chatHistory.ChatFrame1
+assert(moved[1].text == "first" and moved[2] and moved[2].text == "last" and #moved == 2, "compact legacy history")
 local imported = {}
 ns.ImportTweaksPlayers(imported, other)
 ns.ImportTweaksHistory(imported, other)

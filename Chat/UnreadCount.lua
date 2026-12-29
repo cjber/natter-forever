@@ -40,7 +40,7 @@ function Model.Render(frame)
 	end
 	local tab = Chat.Tab(frame)
 	local name = ns.Readable(frame.name)
-	if not (ns.Usable(tab) and tab.SetText and type(name) == "string" and name ~= "") then
+	if not (tab and ns.Usable(tab) and tab.SetText and type(name) == "string" and name ~= "") then
 		return
 	end
 	local count = counts[frame]
@@ -65,50 +65,27 @@ if ns.isRetail then
 	-- The event also fires before restrictions start. Its state distinguishes that from the end.
 	ns.On("ADDON_RESTRICTION_STATE_CHANGED", function(kind, state)
 		if kind == Enum.AddOnRestrictionType.Chat and state == Enum.AddOnRestrictionState.Inactive then
-			for frame, count in pairs(counts) do
-				if count == 0 then
-					Model.Render(frame)
-				end
+			for frame in pairs(counts) do
+				Model.Render(frame)
 			end
 		end
 	end)
 end
 
--- Add one whisper to a window the player is not reading. A whisper in the selected window is already read.
----@param frame ScrollingMessageFrame
-function Model.Add(frame)
-	if not Chat.IsWhisperWindow(frame) or frame == Chat.SelectedWindow() then
-		return
-	end
-	counts[frame] = (counts[frame] or 0) + 1
-	Model.Render(frame)
-end
-
+-- Both clients run filters before checking a window's private message targets.
 local function Filter(frame, event, _, sender)
-	if not ns.Active(KEY) then
+	if not ns.Active(KEY) or not Chat.IsWhisperWindow(frame) or frame == Chat.SelectedWindow() then
 		return
 	end
-	-- ChatFrameOverrides runs filters before checking the window's private message targets.
-	if ns.isRetail then
-		if not Chat.IsWhisperWindow(frame) or event ~= "CHAT_MSG_" .. frame.chatType then
-			return
-		end
-		local target = ns.Readable(frame.chatTarget)
-		if type(target) ~= "string" or type(sender) ~= "string" or target:lower() ~= sender:lower() then
-			return
-		end
-	end
-	Model.Add(frame)
-end
-
--- A window the client has just set up for a new partner starts at zero, and its tab may still carry the previous
--- partner's count from a reused frame, so the client's name goes back on it.
-local function Opened(frame)
-	if not ns.Active(KEY) then
+	local target = ns.Readable(frame.chatTarget)
+	sender = ns.Readable(sender)
+	if event ~= "CHAT_MSG_" .. frame.chatType or type(target) ~= "string" or type(sender) ~= "string" then
 		return
 	end
-	counts[frame] = nil
-	Model.Render(frame)
+	if target:lower() == sender:lower() then
+		counts[frame] = (counts[frame] or 0) + 1
+		Model.Render(frame)
+	end
 end
 
 ns.OnSettingChanged(KEY, function()
@@ -122,16 +99,27 @@ end)
 
 ns.Init(function()
 	Chat.Filter(Chat.WHISPER_EVENTS, Filter)
-	Chat.OnWhisperWindow(Opened)
-	-- FCF_Tab_OnClick is the client's own tab click, after it has selected the window. Hooked, never replaced.
-	if type(FCF_Tab_OnClick) == "function" then
-		hooksecurefunc("FCF_Tab_OnClick", function(tab)
-			if not ns.Active(KEY) or not ns.Usable(tab) then
-				return
+	-- FCF_SetWindowName already gave the reused tab its new label.
+	Chat.OnTemporaryWindow(function(frame)
+		counts[frame] = nil
+	end)
+	-- Retail rewrites the tab name when masking changes. Wait until a possible frame reuse
+	-- has cleared the count before adding it to the new display name.
+	if ns.isRetail and type(FCF_SetWindowName) == "function" then
+		hooksecurefunc("FCF_SetWindowName", function(frame)
+			if ns.Usable(frame) and counts[frame] then
+				C_Timer.After(0, function()
+					if counts[frame] then
+						Model.Render(frame)
+					end
+				end)
 			end
-			local id = ns.Readable(tab:GetID())
-			local frame = id and _G["ChatFrame" .. id]
-			if frame and Chat.SelectedWindow() == frame then
+		end)
+	end
+	-- A tab click, the overflow list and gamepad navigation all select through the dock.
+	if type(FCFDock_SelectWindow) == "function" then
+		hooksecurefunc("FCFDock_SelectWindow", function(_, frame)
+			if ns.Active(KEY) and ns.Usable(frame) and frame == Chat.SelectedWindow() then
 				Model.Clear(frame)
 			end
 		end)

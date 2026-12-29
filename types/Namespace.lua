@@ -42,6 +42,7 @@ ChatForeverCharDB = nil
 
 -- A saved chat line: the rendered text and its colour (Chat/History.lua).
 ---@class CFChatHistoryLine
+---@field event? string Retail chat event, empty for plain lines and absent when unknown
 ---@field text string
 ---@field r number
 ---@field g number

@@ -68,4 +68,5 @@ end
 
 ns.Init(function()
 	Chat.Filter(Chat.TEXT_EVENTS, Filter)
+	Chat.Filter({ "CHAT_MSG_LOOT" }, Filter)
 end)

@@ -63,6 +63,34 @@ local function Imported(value, visiting)
 	return copy
 end
 
+-- Append one readable line at a time. Skipping a private line must leave no hole in the array.
+local function AppendLines(merged, lines)
+	for _, line in ipairs(lines) do
+		if not ns.isRetail then
+			merged[#merged + 1] = line
+		elseif
+			type(ns.Readable(line)) == "table"
+			and type(ns.Readable(line.text)) == "string"
+			and ns.ReadableArgs(line.r, line.g, line.b, line.event)
+			and (line.event == nil or type(line.event) == "string")
+		then
+			merged[#merged + 1] = { text = line.text, r = line.r, g = line.g, b = line.b, event = line.event }
+		end
+	end
+end
+
+local function MergeHistory(history, incoming, later)
+	for name, lines in pairs(incoming) do
+		if type(ns.Readable(name)) == "string" and type(ns.Readable(lines)) == "table" then
+			local existing = history[name] or {}
+			local merged = {}
+			AppendLines(merged, later and existing or lines)
+			AppendLines(merged, later and lines or existing)
+			history[name] = merged
+		end
+	end
+end
+
 ---@param db table this addon's saved variables, account or character
 ---@param old table<string, any>? the global the old name saved, when its addon loaded this session
 function ns.MoveFromChatForever(db, old)
@@ -70,9 +98,15 @@ function ns.MoveFromChatForever(db, old)
 	if type(db) ~= "table" or db[MOVED] or type(old) ~= "table" or not ns.Readable(old[FLAG]) then
 		return
 	end
-	for key, value in pairs(Imported(old)) do
-		if db[key] == nil then
-			db[key] = value
+	for key, value in pairs(old) do
+		if ns.ReadableArgs(key) and (type(key) == "string" or type(key) == "number") and db[key] == nil then
+			-- The account option is a boolean. Only the character table holds per-window arrays.
+			if ns.isRetail and key == "chatHistory" and type(ns.Readable(value)) == "table" then
+				db.chatHistory = {}
+				MergeHistory(db.chatHistory, value, false)
+			else
+				db[key] = Imported(value)
+			end
 		end
 	end
 	db[MOVED] = true
@@ -121,21 +155,6 @@ function ns.ImportTweaksPlayers(char, source)
 	char[FLAG] = true
 end
 
--- Append one readable line at a time. Skipping a private line must leave no hole in the array.
-local function AppendLines(merged, lines)
-	for _, line in ipairs(lines) do
-		if not ns.isRetail then
-			merged[#merged + 1] = line
-		elseif
-			ns.Readable(line)
-			and type(ns.Readable(line.text)) == "string"
-			and ns.ReadableArgs(line.r, line.g, line.b)
-		then
-			merged[#merged + 1] = { text = line.text, r = line.r, g = line.g, b = line.b }
-		end
-	end
-end
-
 -- Move this character's saved chat lines from Tweaks Forever, so Tweaks does not replay or clear the same lines on its
 -- own login. On the first move Tweaks' lines are older than anything saved here and go above it. After that, Tweaks
 -- only saves lines while this addon is disabled, so its lines are newer and go below what is already saved here. The
@@ -151,15 +170,7 @@ function ns.ImportTweaksHistory(char, source)
 	local incoming = ns.Readable(source.chatHistory)
 	if type(incoming) == "table" then
 		local history = char.chatHistory or {}
-		for name, lines in pairs(incoming) do
-			if ns.ReadableArgs(name, lines) then
-				local existing = history[name] or {}
-				local merged = {}
-				AppendLines(merged, later and existing or lines)
-				AppendLines(merged, later and lines or existing)
-				history[name] = merged
-			end
-		end
+		MergeHistory(history, incoming, later)
 		char.chatHistory = history
 		source.chatHistory = nil
 	end

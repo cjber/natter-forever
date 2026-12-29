@@ -56,12 +56,48 @@ function Model.Keep(lines)
 	return kept
 end
 
--- Validate the complete line before copying any part into saved variables. The event payload can
--- still contain a private name or GUID when the displayed line is ordinary text.
-local function Capture(lines, text, r, g, b, ...)
-	if Chat.ReadableLine(text, r, g, b, ...) and type(text) == "string" and not IsDivider(text) then
-		lines[#lines + 1] = { text = text, r = r, g = g, b = b }
+-- Retail's ChatFrameUtil.RefreshMaskedChatFrame revisits these events when settings or docking change.
+-- Battle.net names can also be masked on outgoing whispers.
+local messageMasks = {
+	CHAT_MSG_WHISPER = "whisperMessageMasking",
+	CHAT_MSG_BN_WHISPER = "whisperMessageMasking",
+	CHAT_MSG_PARTY = "groupMessageMasking",
+	CHAT_MSG_PARTY_LEADER = "groupMessageMasking",
+	CHAT_MSG_RAID = "groupMessageMasking",
+	CHAT_MSG_RAID_LEADER = "groupMessageMasking",
+	CHAT_MSG_RAID_WARNING = "groupMessageMasking",
+}
+
+-- RefreshMaskedChatFrame changes the displayed text but keeps the argument table. Only lines we
+-- restored have a previously saved copy. Never take the hidden body from a live message's arguments.
+local restored = setmetatable({}, { __mode = "k" })
+
+-- Keep the event for masking. An empty event marks a known plain line. Older saves lack the field.
+local function Capture(lines, text, r, g, b, info, access, kind, event, args, ...)
+	if not Chat.ReadableLine(text, r, g, b, info, access, kind, event, args, ...) or type(text) ~= "string" then
+		return
 	end
+	if IsDivider(text) then
+		return
+	end
+	if restored[args] then
+		lines[#lines + 1] = restored[args]
+		return
+	end
+	local line = { text = text, r = r, g = g, b = b }
+	if ns.isRetail then
+		line.event = event or ""
+		-- GetMaskedMessageDisplayText exempts the local player's own group messages.
+		if
+			messageMasks[event] == "groupMessageMasking"
+			and args
+			and args[12]
+			and args[12] == ns.Readable(UnitGUID("player"))
+		then
+			line.event = ""
+		end
+	end
+	lines[#lines + 1] = line
 end
 
 -- An unavailable window is different from an empty one. Keep its previous history on logout.
@@ -106,6 +142,44 @@ function Model.Save()
 	end
 end
 
+-- Saved text can contain links, names and message text in one string. Hide the entire line when any
+-- applicable mask is on. A line without a source event could be either a whisper or a group message.
+local function Masked(frame, event)
+	local function Enabled(setting)
+		return ns.Readable(ChatFrameUtil.IsMaskingEnabled(setting, frame)) ~= false
+	end
+	if not event and (Enabled("whisperMessageMasking") or Enabled("groupMessageMasking")) then
+		return true
+	end
+	if messageMasks[event] and Enabled(messageMasks[event]) then
+		return true
+	end
+	if not event or event == "CHAT_MSG_BN_WHISPER" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
+		return Enabled("battleTagNameMasking") or Enabled("realIDNameMasking") or Enabled("playerBattleTagNameMasking")
+	end
+	return false
+end
+
+local function Backfill(frame, line)
+	local event = line.event
+	if not ns.isRetail or (event and not messageMasks[event] and event ~= "CHAT_MSG_BN_WHISPER_INFORM") then
+		frame:BackFillMessage(line.text, line.r, line.g, line.b)
+		return
+	end
+	-- RefreshMaskedChatFrame calls the formatter with the destination frame. Use its Battle.net refresh
+	-- path for unclassified lines too, retaining their stricter policy across subsequent reloads.
+	local function Format(_, _, destination)
+		if not ns.Usable(destination) or Masked(destination, event) then
+			return "*****"
+		end
+		return line.text
+	end
+	local text = Format(nil, true, frame)
+	local args = { text }
+	restored[args] = line
+	frame:BackFillMessage(text, line.r, line.g, line.b, nil, nil, nil, event or "CHAT_MSG_BN_WHISPER", args, Format)
+end
+
 -- Replay the saved lines above what the client already printed, skipping even the saved dividers. BackFillMessage
 -- puts each line above the frame's current lines, so one divider goes in first and the saved lines after it, newest
 -- first: the oldest saved line ends up at the top, then the newest saved line, then the divider, then the login and
@@ -116,7 +190,7 @@ function Model.Show(frame, lines)
 	local shown = {}
 	for _, line in ipairs(lines) do
 		local body = ns.Readable(line) and ns.Readable(line.text)
-		if type(body) == "string" and ns.ReadableArgs(line.r, line.g, line.b) and not IsDivider(body) then
+		if type(body) == "string" and ns.ReadableArgs(line.r, line.g, line.b, line.event) and not IsDivider(body) then
 			shown[#shown + 1] = line
 		end
 	end
@@ -125,8 +199,7 @@ function Model.Show(frame, lines)
 	end
 	frame:BackFillMessage(Model.Divider() .. " " .. L["Before your /reload"], 0.5, 0.5, 0.5)
 	for index = #shown, 1, -1 do
-		local line = shown[index]
-		frame:BackFillMessage(line.text, line.r, line.g, line.b)
+		Backfill(frame, shown[index])
 	end
 end
 

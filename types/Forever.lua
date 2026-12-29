@@ -18,6 +18,12 @@ GENERAL_CHAT_DOCK = nil
 ---@field chatTarget? string the partner or channel it is dedicated to
 ---@field editBox? EditBox the box the client made for this window (FloatingChatFrame.xml)
 
+-- Retail ChatFrameUtil checks both Streamer Mode and the destination window's docking state.
+---@param cvar string
+---@param chatFrame ScrollingMessageFrame
+---@return boolean
+function ChatFrameUtil.IsMaskingEnabled(cvar, chatFrame) end
+
 -- The relative time strings the friends list's own formatter uses (Blizzard_SharedXML/TimeUtil.lua).
 ---@type string
 LASTONLINE_SECS = ""

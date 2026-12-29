@@ -30,15 +30,12 @@ local people = {
 local function Frame(frameName, fields)
 	-- GetName is the client's frame name (ChatFrame5); `name` is the window's display name, which the client also
 	-- sets from the whisper partner, exactly as FCF_SetWindowName does.
-	local frame = { id = tonumber(frameName:match("(%d+)$")), messages = {} }
+	local frame = { messages = {} }
 	for key, value in pairs(fields or {}) do
 		frame[key] = value
 	end
 	function frame.GetName()
 		return frameName
-	end
-	function frame:GetID()
-		return self.id
 	end
 	function frame:AddMessage(text, r, g, b)
 		self.messages[#self.messages + 1] = { text = text, r = r, g = g, b = b }
@@ -64,20 +61,6 @@ local function Frame(frameName, fields)
 		end
 	end
 	return frame
-end
-
-local function Tab(id)
-	local tab = { id = id, text = "", sizePadding = 0, Text = {} }
-	function tab:GetID()
-		return self.id
-	end
-	function tab:GetText()
-		return self.text
-	end
-	function tab:SetText(text)
-		self.text = text
-	end
-	return tab
 end
 
 local env = setmetatable({
@@ -177,7 +160,12 @@ local env = setmetatable({
 			fn(frame, chatType, target)
 		end
 	end,
-	FCF_Tab_OnClick = function() end,
+	FCFDock_SelectWindow = function(dock, frame)
+		selected = frame
+		for _, fn in ipairs(secured.FCFDock_SelectWindow or {}) do
+			fn(dock, frame)
+		end
+	end,
 	GENERAL_CHAT_DOCK = {},
 	CHAT_FRAMES = { "ChatFrame1", "ChatFrame5" },
 	GetTime = function()
@@ -268,17 +256,18 @@ function tooltip:Reset()
 end
 env.GameTooltip = tooltip
 
-local general = Frame("ChatFrame1", { id = 1 })
+local general = Frame("ChatFrame1")
 local whisper = Frame("ChatFrame5", {
-	id = 5,
 	isTemporary = true,
 	chatType = "WHISPER",
 	chatTarget = "THRALL",
 	name = "Thrall",
 })
 env.ChatFrame1, env.ChatFrame5 = general, whisper
-local whisperTab = Tab(5)
-whisperTab.text = "Thrall"
+local whisperTab = { text = "Thrall" }
+function whisperTab:SetText(text)
+	self.text = text
+end
 env.ChatFrame5Tab = whisperTab
 
 for _, path in ipairs({
@@ -295,9 +284,9 @@ for _, path in ipairs({
 	setfenv(assert(loadfile(path)), env)("NatterForever", ns)
 end
 
-local function Fire(event, ...)
+local function Fire(event, frame, ...)
 	for _, fn in ipairs(filters[event] or {}) do
-		fn(...)
+		fn(frame, event, ...)
 	end
 end
 
@@ -397,12 +386,14 @@ Fire("CHAT_MSG_WHISPER", whisper, "two", "Thrall", "", "", "", "", 0, 0, "", 0, 
 assert(whisperTab.text == "(2) Thrall", "the count goes up")
 Fire("CHAT_MSG_WHISPER", general, "three", "Thrall", "", "", "", "", 0, 0, "", 0, 4)
 assert(whisperTab.text == "(2) Thrall", "a whisper to another frame does not count")
-selected = whisper
+Fire("CHAT_MSG_WHISPER", whisper, "another conversation", "Jaina")
+Fire("CHAT_MSG_BN_WHISPER", whisper, "different service", "Thrall")
+Fire("CHAT_MSG_WHISPER", whisper, "private sender", "secret")
+assert(whisperTab.text == "(2) Thrall", "only whispers for this partner and service count")
+env.FCFDock_SelectWindow(env.GENERAL_CHAT_DOCK, whisper)
+assert(whisperTab.text == "Thrall", "selecting through the dock clears the count without a tab click")
 Fire("CHAT_MSG_WHISPER", whisper, "four", "Thrall", "", "", "", "", 0, 0, "", 0, 5)
-assert(whisperTab.text == "(2) Thrall", "a whisper in the selected tab does not count")
-assert(#(secured.FCF_Tab_OnClick or {}) == 1, "the client's tab click is hooked")
-secured.FCF_Tab_OnClick[1](whisperTab, "LeftButton")
-assert(whisperTab.text == "Thrall", "selecting the tab clears the count and keeps the client's name")
+assert(whisperTab.text == "Thrall", "a whisper in the selected tab does not count")
 selected = general
 Fire("CHAT_MSG_WHISPER", whisper, "five", "Thrall", "", "", "", "", 0, 0, "", 0, 6)
 assert(whisperTab.text == "(1) Thrall", "the count starts again after the tab was read")
@@ -441,7 +432,6 @@ assert(ns.ChatPlayerRecord.Get("Thrall") and ns.ChatPlayerRecord.Get("Jaina"), "
 now = 1000 + 3 * 24 * 60 * 60
 assert(ns.ChatLastGrouped.Summary(record) == "Grouped with you 3 days ago in Deadmines", "the grouped line")
 local lineFrame = Frame("ChatFrame6", {
-	id = 6,
 	isTemporary = true,
 	chatType = "WHISPER",
 	chatTarget = "THRALL",
@@ -454,14 +444,14 @@ lineFrame:AddMessage("hi", 1, 1, 1)
 ns.ChatLastGrouped.Attach(lineFrame, "THRALL")
 assert(#lineFrame.messages == 2, "a window that already holds lines gets no second line")
 assert(lineFrame.messages[1].text:find("Grouped with you", 1, true), "the line stays first")
-local nobody = Frame("ChatFrame7", { id = 7, isTemporary = true, chatType = "WHISPER", chatTarget = "NOBODY" })
+local nobody = Frame("ChatFrame7", { isTemporary = true, chatType = "WHISPER", chatTarget = "NOBODY" })
 ns.ChatLastGrouped.Attach(nobody, "NOBODY")
 assert(#nobody.messages == 0, "no record, no line")
-local chatty = Frame("ChatFrame8", { id = 8, isTemporary = true, chatType = "WHISPER", chatTarget = "CHATTY" })
+local chatty = Frame("ChatFrame8", { isTemporary = true, chatType = "WHISPER", chatTarget = "CHATTY" })
 ns.ChatPlayerRecord.Whispered("Chatty")
 ns.ChatLastGrouped.Attach(chatty, "CHATTY")
 assert(#chatty.messages == 0, "a whisper count without a group time adds no line")
-local unplaced = Frame("ChatFrame9", { id = 9, isTemporary = true, chatType = "WHISPER", chatTarget = "UNPLACED" })
+local unplaced = Frame("ChatFrame9", { isTemporary = true, chatType = "WHISPER", chatTarget = "UNPLACED" })
 ns.ChatPlayerRecord.Grouped("Unplaced", nil, now)
 ns.ChatLastGrouped.Attach(unplaced, "UNPLACED")
 assert(
@@ -469,7 +459,7 @@ assert(
 	"a group with no place keeps the time and leaves the place out"
 )
 db.chatLastGrouped = false
-local offFrame = Frame("ChatFrame10", { id = 10, isTemporary = true, chatType = "WHISPER", chatTarget = "THRALL" })
+local offFrame = Frame("ChatFrame10", { isTemporary = true, chatType = "WHISPER", chatTarget = "THRALL" })
 ns.ChatLastGrouped.Attach(offFrame, "THRALL")
 assert(#offFrame.messages == 0, "the option off adds no line")
 
@@ -512,7 +502,7 @@ ns.ChatClassLevels.Remember("Thrall", 39)
 units.party1 = { name = "Thrall", level = 39 }
 guild = { { name = "Thrall", level = 39, zone = "Stranglethorn Vale", online = true } }
 
-local cardFrame = Frame("ChatFrame11", { id = 11 })
+local cardFrame = Frame("ChatFrame11")
 cardFrame:AddMessage("|Hplayer:Thrall:55|h[Thrall]|h hello", 1, 1, 1)
 cardFrame.messages[1].lineID = 55
 cardFrame.messages[1].eventArgs = { [2] = "Thrall", [11] = 55, [12] = "Player-1" }
@@ -542,7 +532,7 @@ assert(lines:find("Whispers: 14", 1, true), "the record's whisper count")
 assert(not lines:find("nil", 1, true), "no placeholder is shown")
 
 -- No GUID and no record: only the name, and never a made-up level, place, group or count.
-local bare = Frame("ChatFrame12", { id = 12 })
+local bare = Frame("ChatFrame12")
 bare:AddMessage("|Hplayer:Nobody:77|h[Nobody]|h hi", 1, 1, 1)
 bare.messages[1].lineID = 77
 bare.messages[1].eventArgs = { [2] = "Bobby", [11] = 77, [12] = "Player-9" }
@@ -553,7 +543,7 @@ assert(tooltip.shown and tooltip.title == "Nobody", "the name alone is still a c
 assert(#tooltip.lines == 0, "an unknown player gets no level, place, group or whisper lines")
 
 -- A secret GUID is never read: the identity fields are left out rather than guessed.
-local hidden = Frame("ChatFrame13", { id = 13 })
+local hidden = Frame("ChatFrame13")
 hidden:AddMessage("|Hplayer:Thrall:88|h[Thrall]|h hi", 1, 1, 1)
 hidden.messages[1].lineID = 88
 hidden.messages[1].eventArgs = { [2] = "Thrall", [11] = 88, [12] = "secret" }

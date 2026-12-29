@@ -14,6 +14,9 @@ or give each conversation its own whisper tab. Every option starts off. Choose w
 Options > AddOns > Natter Forever.
 
 On Retail, Natter leaves restricted chat alone and skips lines the game keeps private when saving history.
+Saved whispers and group messages follow your current Streamer Mode settings, even after a reload.
+Natter hides the whole saved line when a message or Battle.net name could be masked. If the chat type
+is unknown, any message or Battle.net name mask active in that window hides the line.
 See [how each option works on Retail](docs/retail.md).
 
 <p align="center">
@@ -60,7 +63,7 @@ See [how each option works on Retail](docs/retail.md).
 - **Last grouped with.** A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen.
 - **Player card on hover.** Hovering a player's name shows their level, race and class when the game knows them, their guild and zone, when you last grouped with them, and how many whispers you have exchanged.
 - **Link items from your bags.** Type `[` and a few letters in any chat box to list matching bag items. Up and Down or Tab and Shift-Tab choose one, Enter puts the link in and sends the line, and a click puts it in so you can keep typing.
-- **Chat history after a reload.** Up to 128 lines of each chat window come back after a reload or logging out, above a Before your `/reload` line. Kept for this character only, and lines the game keeps secret are left out.
+- **Chat history after a reload.** Natter saves up to 128 lines per docked window for this character. In a standard 128-line window, the `Before your /reload` divider leaves room for up to 127 saved messages. New messages take priority.
 
 ## Install
 

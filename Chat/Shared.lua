@@ -18,8 +18,7 @@ end
 local Chat = {}
 ns.Chat = Chat
 
--- Every event whose first argument is chat text a player wrote or the game showed. Achievements and loot carry a
--- format token, not a sentence, so they are left out.
+-- Messages shared by the text filters. Only item icons also process loot. Achievements carry a format token.
 Chat.TEXT_EVENTS = {
 	"CHAT_MSG_SAY",
 	"CHAT_MSG_YELL",
@@ -179,33 +178,43 @@ function Chat.SelectedWindow()
 	return ns.Readable(FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK))
 end
 
--- Callbacks that decorate a whisper window, run as the client sets one up.
----@type (fun(frame: ScrollingMessageFrame, target: string): any)[]
+-- A closed temporary frame can be reused for a different partner. Clear frame-local state even when
+-- the client keeps the new target private.
+---@type (fun(frame: ScrollingMessageFrame))[]
+local resets = {}
+---@type (fun(frame: ScrollingMessageFrame, target: string))[]
 local windowCallbacks = {}
-local windowHooked = false
 
--- Run `fn(frame, target)` when the client sets up a whisper window, before its first line. FCF_SetTemporaryWindowType
--- is hooked, never replaced, and it is the client's own one call that clears an old window and names the new
--- partner, so the callback runs once per window with an empty frame.
+---@param fn fun(frame: ScrollingMessageFrame)
+function Chat.OnTemporaryWindow(fn)
+	resets[#resets + 1] = fn
+end
+
+-- Hook scripts when the window opens. Callbacks that write to the window check chat restrictions themselves.
 ---@param fn fun(frame: ScrollingMessageFrame, target: string)
 function Chat.OnWhisperWindow(fn)
 	windowCallbacks[#windowCallbacks + 1] = fn
-	if windowHooked or type(FCF_SetTemporaryWindowType) ~= "function" then
+end
+
+ns.Init(function()
+	if type(FCF_SetTemporaryWindowType) ~= "function" then
 		return
 	end
-	windowHooked = true
 	hooksecurefunc("FCF_SetTemporaryWindowType", function(frame, chatType, target)
-		if ns.isRetail and (ns.ChatRestricted() or not ns.Usable(frame) or not ns.ReadableArgs(chatType, target)) then
+		if not ns.Usable(frame) then
 			return
 		end
-		if chatType ~= "WHISPER" and chatType ~= "BN_WHISPER" then
+		for _, reset in ipairs(resets) do
+			ns.core.SafeCall("temporary window", reset, frame)
+		end
+		if not ns.ReadableArgs(chatType, target) or (chatType ~= "WHISPER" and chatType ~= "BN_WHISPER") then
 			return
 		end
 		for _, callback in ipairs(windowCallbacks) do
 			ns.core.SafeCall("whisper window", callback, frame, target)
 		end
 	end)
-end
+end)
 
 -- The formatter stores the original arguments at position nine, including fields the filters never saw.
 -- A message without event arguments (for example, a replayed line) can still have a private colour.
