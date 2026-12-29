@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Natter Forever is a WoW: Forever addon (Interface 16001) that brings optional chat fixes to the game's own chat
-window: short channel names, class colours and levels, item icons, folded repeats, mentions, clickable web links,
-whisper tabs with an unread count, a last-grouped line, a player card and a bag item picker. Every option is off until
-the player turns it on. It needs ForeverCore (declared in `## OptionalDeps` so it can load and explain a missing core;
-the release pinned in `tools/forever-core.txt` ships in the zip). `Core/Require.lua` stops the addon with one
+Natter Forever adds optional chat fixes to WoW Retail (Interface 120107) and WoW: Forever (Interface 16001).
+The game's chat window can show short channel names, class colours and levels, item icons, folded repeats, mentions,
+clickable web links, whisper tabs with an unread count, a last-grouped line, a player card and a bag item picker.
+Every option starts off. The ZIP embeds the release of ForeverCore pinned in `tools/forever-core.txt`.
+Listing it in `## OptionalDeps` lets the addon explain a missing core. `Core/Require.lua` stops the addon with one
 on-screen line when the loaded core lacks a member this addon calls (`ForeverCore.Register`, `SettingsSections`),
 never by version. Players install the zip the BigWigs packager builds on a `v*` tag.
 
@@ -21,6 +21,10 @@ plus the simulator (`tools/forever_sim`), LuaLS, the package build, actionlint, 
 change, `python3 -m tools.phrases --write`. A change's player-facing notes go in `changes/<issue>.md`; only the release
 commit edits `CHANGELOG.md` (`python3 tools/changelog.py release X.Y.Z`). Release: `.agents/skills/release/SKILL.md`.
 
+CI fetches both simulator builds and runs each scenario on both clients, including on the packaged addon.
+Set `FOREVER_SIM_FLAVOR` to `retail` or `forever` to run a single client locally. After installing the pinned annotations,
+run `python3 tools/check_retail_client.py` against the Retail simulator cache to check client names and fonts.
+
 ## Layout
 
 - `Core/Core.lua` has `ns.Feature`/`ns.On`/`ns.Init`; every feature file registers through it, naming its settings
@@ -34,6 +38,9 @@ commit edits `CHANGELOG.md` (`python3 tools/changelog.py release X.Y.Z`). Releas
 
 ## Rules
 
+- Use one TOC, one ZIP and one CurseForge project. Use `[AllowLoadGameType standard]` for Retail files
+  and `[AllowLoadGameType camelot]` for Forever files. Both clients match `mainline`. `Core/Retail.lua` sets
+  `ns.isRetail`. The pinned ForeverCore has no `flavor` field. See `docs/retail.md` for each chat option.
 - Every option is off by default until the player turns it on. A feature another loaded addon already provides is
   greyed out with that addon named, never run alongside it.
 - Never touch Blizzard's Lua state (WFA-38): no `hooksecurefunc(object, ...)`, replaced method or field written on a
@@ -53,7 +60,7 @@ commit edits `CHANGELOG.md` (`python3 tools/changelog.py release X.Y.Z`). Releas
 
 ## Core flows
 
-The flows players rely on; WFA-41 says how a change to one ships.
+Both clients run these flows. WFA-41 covers changes to them.
 
 - The player types `/natterforever` and the Natter Forever page opens under Options > AddOns with its three headings and an option row per chat fix.
   `tests/sim/settings_scenario.lua`

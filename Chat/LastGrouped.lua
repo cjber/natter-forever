@@ -49,7 +49,7 @@ end
 ---@param frame ScrollingMessageFrame
 ---@param target string?
 function Model.Attach(frame, target)
-	if not ns.Active(KEY) or not Chat.IsWhisperWindow(frame) then
+	if not ns.Active(KEY) or (ns.isRetail and ns.ChatRestricted()) or not Chat.IsWhisperWindow(frame) then
 		return
 	end
 	local record = Record.Get(target)

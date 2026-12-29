@@ -5,18 +5,30 @@ if ns.broken then
 	return
 end
 
--- Secret values. The client can hand an addon a value it may hold but not read: a unit's GUID or name in some
--- combat and instance states. Keep this file free of other addon state so the pattern copies across the Forever
--- addons as is.
+-- Check the value before even testing its type. FrameScriptDocumentation distinguishes
+-- access to a table from permission to read the fields inside it.
+local function Accessible(value)
+	if canaccessvalue and not canaccessvalue(value) then
+		return false
+	end
+	return not (ns.isRetail and type(value) == "table") or canaccesstable(value)
+end
 
--- `value` when this code may read it, nil when the client keeps it secret (a unit's GUID or name in some combat
--- and instance states): comparing, indexing or even testing a secret raises. tools/lint_secret.py sends every
--- such read through here. A client without secret values (no canaccessvalue) reads everything.
+-- A public message can have a private sender or GUID after a nil argument.
+function ns.ReadableArgs(...)
+	for index = 1, select("#", ...) do
+		if not Accessible((select(index, ...))) then
+			return false
+		end
+	end
+	return true
+end
+
 ---@generic T
 ---@param value T
 ---@return T?
 function ns.Readable(value)
-	if canaccessvalue and not canaccessvalue(value) then
+	if not Accessible(value) then
 		return nil
 	end
 	return value
@@ -27,8 +39,9 @@ end
 ---@param frame? Frame
 ---@return boolean
 function ns.Usable(frame)
+	frame = ns.Readable(frame)
 	if not frame then
 		return false
 	end
-	return not (frame.IsForbidden and frame:IsForbidden())
+	return not frame.IsForbidden or ns.Readable(frame:IsForbidden()) == false
 end

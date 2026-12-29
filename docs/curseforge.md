@@ -1,4 +1,6 @@
-Natter Forever adds optional fixes to the game's own chat window: short channel names, class colours and levels, item icons, folded repeats, mentions, web links you can copy, and whisper tabs with an unread count. Every option is off until you turn it on under Options > AddOns > Natter Forever.
+Natter Forever works in the chat window in WoW Retail and WoW: Forever. Shorten channel names, add item icons or give each conversation a whisper tab with an unread count. Every option starts off. Choose what you want under Options > AddOns > Natter Forever.
+
+On Retail, Natter leaves restricted chat alone and skips lines the game keeps private when saving history.
 
 If you run Prat 3.0, Chattynator or WIM, an option that does the same job greys out and names that addon, so the two never fight.
 

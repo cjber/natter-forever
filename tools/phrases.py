@@ -16,7 +16,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from tools.forever_tools import pkgmeta
+from tools.forever_tools import pkgmeta, toc
 from tools.forever_tools.lua import LuaSyntaxError, Token, tokenize
 
 PHRASES = Path("Locales/phrases.txt")
@@ -81,9 +81,9 @@ class Finding:
 def toc_paths() -> list[Path]:
     # Follow the release's actual load list, including generated runtime data; XML templates carry no Lua.
     return [
-        Path(line.replace("\\", "/"))
-        for line in Path("NatterForever.toc").read_text().splitlines()
-        if line.strip().endswith(".lua") and not line.startswith("#")
+        Path(entry.path)
+        for entry in toc.file_lines(Path("NatterForever.toc").read_text())
+        if entry.path.endswith(".lua")
     ]
 
 
@@ -254,7 +254,8 @@ def layout(paths: list[Path], tracked: list[str], root: Path = Path(".")) -> lis
     findings = []
     listed = set(paths)
     manifest = pkgmeta.read(root)
-    project_tocs = set(pkgmeta.localization_toc_files(root))
+    # Check every project TOC. The localization filter in the shared tools accepts only one interface number.
+    project_tocs = set(pkgmeta.project_toc_files(root))
     for name in tracked:
         path = Path(name)
         if path.parent == Path("Locales") and path.suffix == ".lua" and path not in listed:

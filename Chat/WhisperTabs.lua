@@ -34,7 +34,7 @@ ns.ChatWhisperTabs = Model
 -- account saved variables the first time it changes, because the setting is not per character: a /reload or relog
 -- while the option is on must never record this addon's own "popout" as their value.
 function Model.Apply()
-	local current = GetCVar(CVAR)
+	local current = ns.Readable(GetCVar(CVAR))
 	if current == nil or DOCKED[current] then
 		return
 	end

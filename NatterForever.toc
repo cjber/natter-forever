@@ -1,6 +1,6 @@
-## Interface: 16001
+## Interface: 16001, 120107
 ## Title: Natter Forever
-## Notes: Optional chat fixes: short channel names, class colours and levels, item icons, mentions, web links and whisper tabs.
+## Notes: Optional chat fixes for WoW Retail and WoW: Forever. Shorten channel names, mark mentions and keep whisper tabs.
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Chat
@@ -30,6 +30,8 @@ Locales\zhTW.lua
 Core\ForeverRequire.lua
 Core\Require.lua
 Core\Secret.lua
+Core\Retail.lua [AllowLoadGameType standard]
+Core\Forever.lua [AllowLoadGameType camelot]
 Data\Credits.lua
 Core\Import.lua
 Core\Core.lua

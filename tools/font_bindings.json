@@ -3,8 +3,8 @@
   "producers": [
     {
       "source": "Chat/WebLinks.lua",
-      "sha256": "72cfa26ddd1d94594aa486edb0bdc8f26bb47accf95267dbceb99ad364bd23d9",
-      "review": "Read Box, Copy and the filter. The copy box's title is the template's TitleText (GameFontNormal) or, without one, our own font string created with GameFontNormal. The hint below the edit box is created with GameFontDisableSmall and SetText is called once with the Escape phrase. Neither text is set again. The address shown in the edit box is dynamic and excluded.",
+      "sha256": "ceacd64ab634fa9ba22d5a76bb7856d7ec789025a327d453a774072f61dae04e",
+      "review": "Read Box, Copy and the filter. The copy box's title is the template's TitleText (GameFontNormal) or, without one, our own font string created with GameFontNormal. The hint below the edit box is created with GameFontDisableSmall and SetText is called once with the Escape phrase. Neither text is set again. The address shown in the edit box is dynamic and excluded. Reviewed the Retail port: access checks only; no widget or font changed.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -20,8 +20,8 @@
     },
     {
       "source": "Chat/BagLinks.lua",
-      "sha256": "43fe86104757161f9072282d7b2e6f6eea4e7161b6de1bf9b8d4def5c6532d09",
-      "review": "Read List, Draw and the selection callbacks. The list's title is created with GameFontNormalSmall and SetText is called once with the bags phrase. Row names are item data and are coloured by quality, not bound here. The eight rows' text uses GameFontHighlight but shows dynamic item names only.",
+      "sha256": "715474744600d0261f3b4c0ee9df29ebdaacd7ccb9879f09cc13a0e773484d5f",
+      "review": "Read List, Draw and the selection callbacks. The list's title is created with GameFontNormalSmall and SetText is called once with the bags phrase. Row names are item data and are coloured by quality, not bound here. The eight rows' text uses GameFontHighlight but shows dynamic item names only. Reviewed the Retail port: access checks only; no widget or font changed.",
       "bindings": [
         {
           "font": "GameFontNormalSmall",

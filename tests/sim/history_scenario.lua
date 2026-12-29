@@ -1,15 +1,7 @@
 -- luacheck: read globals scenario ADDON
 -- Chat history against the client's real ChatFrame1: replayed lines above one divider across reloads, and the
 -- frame's own 128-line limit shared by the saved lines and the divider.
-local function Namespace(sim)
-	local ns
-	for _, entry in ipairs(sim.loader.addons) do
-		if entry.name == ADDON then
-			ns = entry.ns
-		end
-	end
-	return assert(ns, "Natter Forever loaded")
-end
+local Walk, Namespace = dofile("tests/sim/clients.lua")(scenario, ADDON)
 
 local function Lines(frame)
 	local lines = {}
@@ -38,8 +30,7 @@ local function Reload(sim)
 	return sim:reload()
 end
 
-scenario("Chat history survives three reloads above one divider", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+Walk("Chat history survives three reloads above one divider", function(sim)
 	sim:loadBlizzard("Blizzard_ChatFrameBase")
 	sim:login()
 	local ns = Namespace(sim)
@@ -67,8 +58,7 @@ scenario("Chat history survives three reloads above one divider", function(sim)
 	sim:expectNoErrors(ADDON)
 end)
 
-scenario("Chat history keeps the newest 128 lines on a full frame", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+Walk("Chat history restores 127 messages and one divider on a full frame", function(sim)
 	sim:loadBlizzard("Blizzard_ChatFrameBase")
 	sim:login()
 	local ns = Namespace(sim)
@@ -85,14 +75,12 @@ scenario("Chat history keeps the newest 128 lines on a full frame", function(sim
 	sim:advance(0.1)
 	assert(G.ChatFrame1:GetMaxLines() == 128, "the frame still holds 128 lines after reload")
 	local lines = Lines(G.ChatFrame1)
-	assert(#lines <= 128, "the frame holds no more than 128 lines after replay")
+	assert(#lines == 128, "127 saved messages and one divider fill the frame")
 	local dividers = Dividers(ns, lines)
 	assert(#dividers == 1, "one divider after replay")
-	assert(dividers[1] == #lines, "the replayed lines are above the divider")
-	assert(lines[#lines - 1] == "line 150", "the newest added line is back")
-	local replayed = dividers[1] - 1
-	for index = 1, replayed do
-		local expected = 150 - replayed + index
+	assert(dividers[1] == 128, "the divider follows the 127 messages")
+	for index = 1, 127 do
+		local expected = 150 - 127 + index
 		assert(lines[index] == "line " .. expected, "replayed line " .. index .. " is the next newest in order")
 	end
 	sim:expectNoErrors(ADDON)

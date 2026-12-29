@@ -3,6 +3,7 @@
 -- made here. The defaults still fill every key the copy did not provide.
 
 local function Load(env, ns)
+	setfenv(assert(loadfile("Core/Secret.lua")), env)("NatterForever", ns)
 	setfenv(assert(loadfile("Core/Import.lua")), env)("NatterForever", ns)
 end
 

@@ -351,14 +351,8 @@ local ns = {
 		end,
 	},
 }
-function ns.Readable(value)
-	if not env.canaccessvalue(value) then
-		return nil
-	end
-	return value
-end
 
-for _, path in ipairs({ "Chat/Shared.lua", "Chat/BagLinks.lua" }) do
+for _, path in ipairs({ "Core/Secret.lua", "Chat/Shared.lua", "Chat/BagLinks.lua" }) do
 	setfenv(assert(loadfile(path)), env)("NatterForever", ns)
 end
 

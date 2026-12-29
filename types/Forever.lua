@@ -18,6 +18,12 @@ GENERAL_CHAT_DOCK = nil
 ---@field chatTarget? string the partner or channel it is dedicated to
 ---@field editBox? EditBox the box the client made for this window (FloatingChatFrame.xml)
 
+-- Retail ChatFrameUtil checks both Streamer Mode and the destination window's docking state.
+---@param cvar string
+---@param chatFrame ScrollingMessageFrame
+---@return boolean
+function ChatFrameUtil.IsMaskingEnabled(cvar, chatFrame) end
+
 -- The relative time strings the friends list's own formatter uses (Blizzard_SharedXML/TimeUtil.lua).
 ---@type string
 LASTONLINE_SECS = ""
@@ -60,3 +66,10 @@ TweaksForeverDB = nil
 -- Tweaks Forever's per-character saved variables, read once for this character's player records.
 ---@type table<string, any>?
 TweaksForeverCharDB = nil
+
+-- Retail ForbiddenAspectConstantsDocumentation and SimpleFrameScriptObjectAPIDocumentation.
+---@enum Enum.ForbiddenAspect
+Enum.ForbiddenAspect = { ScriptBindings = 2, ScriptedInput = 64 }
+
+---@class FrameScriptObject
+---@field HasAnyForbiddenAspects fun(self: FrameScriptObject, aspects?: Enum.ForbiddenAspect): boolean

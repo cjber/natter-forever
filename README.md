@@ -3,15 +3,21 @@
 <h1 align="center">Natter Forever</h1>
 
 <p align="center">
-Optional fixes for the WoW: Forever chat window, each one off until you turn it on.<br>
+Optional chat fixes for WoW Retail and WoW: Forever.<br>
 <a href="https://github.com/cjber/natter-forever/actions/workflows/ci.yml"><img src="https://github.com/cjber/natter-forever/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="https://github.com/cjber/natter-forever/releases/latest"><img src="https://img.shields.io/github/v/release/cjber/natter-forever" alt="Latest release"></a>
 <br><br><a href="https://github.com/sponsors/cjber"><img src="docs/github-sponsors-button.png" alt="Sponsor me on GitHub"></a> <a href="https://ko-fi.com/cjber"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
 </p>
 
-Natter Forever works on the game's own chat window. It shortens channel names, colours names by class, puts item
-icons before links and gives each whisper its own tab, among other fixes. Every option is off until you turn it on
-under Options > AddOns > Natter Forever.
+Use one download for WoW Retail and WoW: Forever. Shorten channel names, colour names by class, add item icons
+or give each conversation its own whisper tab. Every option starts off. Choose what you want under
+Options > AddOns > Natter Forever.
+
+On Retail, Natter leaves restricted chat alone and skips lines the game keeps private when saving history.
+Saved whispers and group messages follow your current Streamer Mode settings, even after a reload.
+Natter hides the whole saved line when a message or Battle.net name could be masked. If the chat type
+is unknown, any message or Battle.net name mask active in that window hides the line.
+See [how each option works on Retail](docs/retail.md).
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/cjber/natter-forever/main/docs/screenshots/lead.png" width="470" alt="The chat window with short channel names, class-coloured names, item icons, a folded repeat, a mention, a web link and a whisper tab with an unread count">
@@ -57,12 +63,12 @@ under Options > AddOns > Natter Forever.
 - **Last grouped with.** A whisper window starts with a grey line saying when you last grouped with that player and where, from what this character has seen.
 - **Player card on hover.** Hovering a player's name shows their level, race and class when the game knows them, their guild and zone, when you last grouped with them, and how many whispers you have exchanged.
 - **Link items from your bags.** Type `[` and a few letters in any chat box to list matching bag items. Up and Down or Tab and Shift-Tab choose one, Enter puts the link in and sends the line, and a click puts it in so you can keep typing.
-- **Chat history after a reload.** Up to 128 lines of each chat window come back after a reload or logging out, above a Before your `/reload` line. Kept for this character only, and lines the game keeps secret are left out.
+- **Chat history after a reload.** Natter saves up to 128 lines per docked window for this character. In a standard 128-line window, the `Before your /reload` divider leaves room for up to 127 saved messages. New messages take priority.
 
 ## Install
 
 1. Download the latest [release](https://github.com/cjber/natter-forever/releases/latest).
-2. Extract `NatterForever` into `World of Warcraft/_forever_/Interface/AddOns/`.
+2. Extract `NatterForever` into the `Interface/AddOns/` folder of each game you play.
 3. Start the game, or type `/reload` if you are already in it.
 
 ForeverCore is bundled in the release. You do not need to install it separately.

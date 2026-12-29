@@ -56,34 +56,66 @@ function Model.Keep(lines)
 	return kept
 end
 
--- The lines a frame holds now, oldest first, skipping a line that is or contains a secret value and keeping its
--- colours.
+-- Retail's ChatFrameUtil.RefreshMaskedChatFrame revisits these events when settings or docking change.
+-- Battle.net names can also be masked on outgoing whispers.
+local messageMasks = {
+	CHAT_MSG_WHISPER = "whisperMessageMasking",
+	CHAT_MSG_BN_WHISPER = "whisperMessageMasking",
+	CHAT_MSG_PARTY = "groupMessageMasking",
+	CHAT_MSG_PARTY_LEADER = "groupMessageMasking",
+	CHAT_MSG_RAID = "groupMessageMasking",
+	CHAT_MSG_RAID_LEADER = "groupMessageMasking",
+	CHAT_MSG_RAID_WARNING = "groupMessageMasking",
+}
+
+-- RefreshMaskedChatFrame changes the displayed text but keeps the argument table. Only lines we
+-- restored have a previously saved copy. Never take the hidden body from a live message's arguments.
+local restored = setmetatable({}, { __mode = "k" })
+
+-- Keep the event for masking. An empty event marks a known plain line. Older saves lack the field.
+local function Capture(lines, text, r, g, b, info, access, kind, event, args, ...)
+	if not Chat.ReadableLine(text, r, g, b, info, access, kind, event, args, ...) or type(text) ~= "string" then
+		return
+	end
+	if IsDivider(text) then
+		return
+	end
+	if restored[args] then
+		lines[#lines + 1] = restored[args]
+		return
+	end
+	local line = { text = text, r = r, g = g, b = b }
+	if ns.isRetail then
+		line.event = event or ""
+		-- GetMaskedMessageDisplayText exempts the local player's own group messages.
+		if
+			messageMasks[event] == "groupMessageMasking"
+			and args
+			and args[12]
+			and args[12] == ns.Readable(UnitGUID("player"))
+		then
+			line.event = ""
+		end
+	end
+	lines[#lines + 1] = line
+end
+
+-- An unavailable window is different from an empty one. Keep its previous history on logout.
 ---@param frame ScrollingMessageFrame
----@return CFChatHistoryLine[]
+---@return CFChatHistoryLine[]?
 function Model.Read(frame)
+	if (ns.isRetail and ns.ChatRestricted()) or not ns.Usable(frame) then
+		return nil
+	end
 	local lines = {}
 	if not (frame.GetNumMessages and frame.GetMessageInfo) then
+		if ns.isRetail then
+			return nil
+		end
 		return lines
 	end
 	for index = 1, frame:GetNumMessages() do
-		local text, r, g, b, _, _, _, _, eventArgs = frame:GetMessageInfo(index)
-		local body = ns.Readable(text)
-		local secret = not body
-		if eventArgs then
-			if not ns.Readable(eventArgs[1]) then
-				secret = true
-			elseif eventArgs[2] ~= nil and not ns.Readable(eventArgs[2]) then
-				secret = true
-			end
-		end
-		if not secret and not IsDivider(body) then
-			lines[#lines + 1] = {
-				text = body,
-				r = r,
-				g = g,
-				b = b,
-			}
-		end
+		Capture(lines, frame:GetMessageInfo(index))
 	end
 	return Model.Keep(lines)
 end
@@ -91,7 +123,7 @@ end
 -- Save the docked frames now. PLAYER_LOGOUT is the last point the frames still hold their lines, on /reload as well
 -- as on logging out, and saved variables are written after it.
 function Model.Save()
-	if not ns.Active(KEY) then
+	if not ns.Active(KEY) or (ns.isRetail and ns.ChatRestricted()) then
 		return
 	end
 	local db = NatterForeverCharDB
@@ -103,9 +135,49 @@ function Model.Save()
 		local name = Chat.Name(frame)
 		if name then
 			local lines = Model.Read(frame)
-			db.chatHistory[name] = #lines > 0 and lines or nil
+			if lines then
+				db.chatHistory[name] = #lines > 0 and lines or nil
+			end
 		end
 	end
+end
+
+-- Saved text can contain links, names and message text in one string. Hide the entire line when any
+-- applicable mask is on. A line without a source event could be either a whisper or a group message.
+local function Masked(frame, event)
+	local function Enabled(setting)
+		return ns.Readable(ChatFrameUtil.IsMaskingEnabled(setting, frame)) ~= false
+	end
+	if not event and (Enabled("whisperMessageMasking") or Enabled("groupMessageMasking")) then
+		return true
+	end
+	if messageMasks[event] and Enabled(messageMasks[event]) then
+		return true
+	end
+	if not event or event == "CHAT_MSG_BN_WHISPER" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
+		return Enabled("battleTagNameMasking") or Enabled("realIDNameMasking") or Enabled("playerBattleTagNameMasking")
+	end
+	return false
+end
+
+local function Backfill(frame, line)
+	local event = line.event
+	if not ns.isRetail or (event and not messageMasks[event] and event ~= "CHAT_MSG_BN_WHISPER_INFORM") then
+		frame:BackFillMessage(line.text, line.r, line.g, line.b)
+		return
+	end
+	-- RefreshMaskedChatFrame calls the formatter with the destination frame. Use its Battle.net refresh
+	-- path for unclassified lines too, retaining their stricter policy across subsequent reloads.
+	local function Format(_, _, destination)
+		if not ns.Usable(destination) or Masked(destination, event) then
+			return "*****"
+		end
+		return line.text
+	end
+	local text = Format(nil, true, frame)
+	local args = { text }
+	restored[args] = line
+	frame:BackFillMessage(text, line.r, line.g, line.b, nil, nil, nil, event or "CHAT_MSG_BN_WHISPER", args, Format)
 end
 
 -- Replay the saved lines above what the client already printed, skipping even the saved dividers. BackFillMessage
@@ -117,8 +189,8 @@ end
 function Model.Show(frame, lines)
 	local shown = {}
 	for _, line in ipairs(lines) do
-		local body = ns.Readable(line.text)
-		if body and not IsDivider(body) then
+		local body = ns.Readable(line) and ns.Readable(line.text)
+		if type(body) == "string" and ns.ReadableArgs(line.r, line.g, line.b, line.event) and not IsDivider(body) then
 			shown[#shown + 1] = line
 		end
 	end
@@ -127,8 +199,7 @@ function Model.Show(frame, lines)
 	end
 	frame:BackFillMessage(Model.Divider() .. " " .. L["Before your /reload"], 0.5, 0.5, 0.5)
 	for index = #shown, 1, -1 do
-		local line = shown[index]
-		frame:BackFillMessage(line.text, line.r, line.g, line.b)
+		Backfill(frame, shown[index])
 	end
 end
 

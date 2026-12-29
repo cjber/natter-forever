@@ -1,18 +1,9 @@
 -- luacheck: read globals scenario ADDON
 -- Core flow: the player types /natterforever and the Natter Forever page opens under Options > AddOns with its three
 -- headings and a row for every option.
-local function Namespace(sim)
-	local ns
-	for _, entry in ipairs(sim.loader.addons) do
-		if entry.name == ADDON then
-			ns = entry.ns
-		end
-	end
-	return assert(ns, "Natter Forever loaded")
-end
+local Walk, Namespace = dofile("tests/sim/clients.lua")(scenario, ADDON)
 
-scenario("The Natter Forever settings page opens from /natterforever with every option", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+Walk("The Natter Forever settings page opens from /natterforever with every option", function(sim)
 	local G = sim.G
 	-- The client opens the panel itself: a C function that calls SettingsPanel:OpenToCategory.
 	sim.impl["C_SettingsUtil.OpenSettingsPanel"] = function(categoryID)

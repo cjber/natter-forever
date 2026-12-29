@@ -19,7 +19,8 @@ except ModuleNotFoundError:
 ROOT = Path(__file__).resolve().parent.parent
 POLICY = package.Policy(
     addons=("NatterForever",),
-    specs=tuple(sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob("tests/*_spec.lua"))),
+    specs=tuple(sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob("tests/*_spec.lua")))
+    + tuple(sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob("tests/sim/*_scenario.lua"))),
     support=("tests", "tools/forever_sim"),
 )
 

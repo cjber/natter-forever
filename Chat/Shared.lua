@@ -18,8 +18,7 @@ end
 local Chat = {}
 ns.Chat = Chat
 
--- Every event whose first argument is chat text a player wrote or the game showed. Achievements and loot carry a
--- format token, not a sentence, so they are left out.
+-- Messages shared by the text filters. Only item icons also process loot. Achievements carry a format token.
 Chat.TEXT_EVENTS = {
 	"CHAT_MSG_SAY",
 	"CHAT_MSG_YELL",
@@ -73,17 +72,16 @@ function Chat.ShortName(name)
 	if type(value) ~= "string" or value == "" then
 		return nil
 	end
-	local ok, short = pcall(Ambiguate, value, "short")
-	if ok and type(short) == "string" and short ~= "" then
+	local short = ns.Readable(Ambiguate(value, "short"))
+	if type(short) == "string" and short ~= "" then
 		return short
 	end
-	return value
 end
 
 -- The player's own name, when the client lets this code read it.
 ---@return string?
 function Chat.Player()
-	return Chat.ShortName((UnitName("player")))
+	return Chat.ShortName(ns.Readable(UnitName("player"))) -- multi-value: Readable keeps the name
 end
 
 -- The game's docked chat frames, in dock order. A frame that is not in the dock (a popped-out whisper window) is
@@ -92,17 +90,23 @@ end
 function Chat.Docked()
 	local frames = {}
 	if FCFDock_GetChatFrames and GENERAL_CHAT_DOCK then
-		local ok, docked = pcall(FCFDock_GetChatFrames, GENERAL_CHAT_DOCK)
-		if ok and type(docked) == "table" then
+		local docked = ns.Readable(FCFDock_GetChatFrames(GENERAL_CHAT_DOCK))
+		if type(docked) == "table" then
 			for _, frame in ipairs(docked) do
-				frames[#frames + 1] = frame
+				if ns.Usable(frame) then
+					frames[#frames + 1] = frame
+				end
 			end
+		end
+		if ns.isRetail then
+			return frames
 		end
 	end
 	if #frames == 0 and CHAT_FRAMES then
 		for _, name in ipairs(CHAT_FRAMES) do
-			if _G[name] then
-				frames[#frames + 1] = _G[name]
+			local frame = _G[name]
+			if ns.Usable(frame) then
+				frames[#frames + 1] = frame
 			end
 		end
 	end
@@ -112,10 +116,19 @@ end
 ---@param frame ScrollingMessageFrame?
 ---@return string?
 function Chat.Name(frame)
-	if not (frame and frame.GetName) then
+	if not (ns.Usable(frame) and frame and frame.GetName) then
 		return nil
 	end
-	return frame:GetName()
+	return ns.Readable(frame:GetName())
+end
+
+---@param frame? Frame
+---@return boolean
+function Chat.CanHook(frame)
+	if not ns.Usable(frame) or not frame or not frame.HookScript then
+		return false
+	end
+	return not ns.isRetail or ns.Readable(frame:HasAnyForbiddenAspects(Enum.ForbiddenAspect.ScriptBindings)) == false
 end
 
 -- The two events the client delivers to a whisper window: one partner, one line at a time.
@@ -128,7 +141,7 @@ function Chat.Frames()
 	if CHAT_FRAMES then
 		for _, name in ipairs(CHAT_FRAMES) do
 			local frame = _G[name]
-			if frame then
+			if ns.Usable(frame) then
 				frames[#frames + 1] = frame
 			end
 		end
@@ -149,7 +162,9 @@ end
 ---@param frame ScrollingMessageFrame?
 ---@return boolean
 function Chat.IsWhisperWindow(frame)
-	return frame ~= nil
+	return ns.Usable(frame)
+		and frame ~= nil
+		and ns.ReadableArgs(frame.isTemporary, frame.chatType)
 		and frame.isTemporary == true
 		and (frame.chatType == "WHISPER" or frame.chatType == "BN_WHISPER")
 end
@@ -160,35 +175,86 @@ function Chat.SelectedWindow()
 	if not (FCFDock_GetSelectedWindow and GENERAL_CHAT_DOCK) then
 		return nil
 	end
-	local ok, frame = pcall(FCFDock_GetSelectedWindow, GENERAL_CHAT_DOCK)
-	if ok and type(frame) == "table" then
-		return frame
-	end
+	return ns.Readable(FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK))
 end
 
--- Callbacks that decorate a whisper window, run as the client sets one up.
----@type (fun(frame: ScrollingMessageFrame, target: string): any)[]
+-- A closed temporary frame can be reused for a different partner. Clear frame-local state even when
+-- the client keeps the new target private.
+---@type (fun(frame: ScrollingMessageFrame))[]
+local resets = {}
+---@type (fun(frame: ScrollingMessageFrame, target: string))[]
 local windowCallbacks = {}
-local windowHooked = false
 
--- Run `fn(frame, target)` when the client sets up a whisper window, before its first line. FCF_SetTemporaryWindowType
--- is hooked, never replaced, and it is the client's own one call that clears an old window and names the new
--- partner, so the callback runs once per window with an empty frame.
+---@param fn fun(frame: ScrollingMessageFrame)
+function Chat.OnTemporaryWindow(fn)
+	resets[#resets + 1] = fn
+end
+
+-- Hook scripts when the window opens. Callbacks that write to the window check chat restrictions themselves.
 ---@param fn fun(frame: ScrollingMessageFrame, target: string)
 function Chat.OnWhisperWindow(fn)
 	windowCallbacks[#windowCallbacks + 1] = fn
-	if windowHooked or type(FCF_SetTemporaryWindowType) ~= "function" then
+end
+
+ns.Init(function()
+	if type(FCF_SetTemporaryWindowType) ~= "function" then
 		return
 	end
-	windowHooked = true
 	hooksecurefunc("FCF_SetTemporaryWindowType", function(frame, chatType, target)
-		if chatType ~= "WHISPER" and chatType ~= "BN_WHISPER" then
+		if not ns.Usable(frame) then
+			return
+		end
+		for _, reset in ipairs(resets) do
+			ns.core.SafeCall("temporary window", reset, frame)
+		end
+		if not ns.ReadableArgs(chatType, target) or (chatType ~= "WHISPER" and chatType ~= "BN_WHISPER") then
 			return
 		end
 		for _, callback in ipairs(windowCallbacks) do
 			ns.core.SafeCall("whisper window", callback, frame, target)
 		end
 	end)
+end)
+
+-- The formatter stores the original arguments at position nine, including fields the filters never saw.
+-- A message without event arguments (for example, a replayed line) can still have a private colour.
+function Chat.ReadableLine(text, r, g, b, info, access, kind, event, args, ...)
+	if not ns.ReadableArgs(text, r, g, b, info, access, kind, event, args, ...) then
+		return false
+	end
+	if args == nil then
+		return true
+	end
+	if type(args) ~= "table" or not ns.Readable(args[1]) then
+		return false
+	end
+	for _, value in pairs(args) do
+		if not ns.ReadableArgs(value) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Only inspect the rest of a stored line if its ID matches.
+---@return table?
+function Chat.LineArgs(id, ...)
+	local args = ns.Readable((select(9, ...)))
+	if type(args) == "table" and ns.Readable(args[11]) == id and (not ns.isRetail or Chat.ReadableLine(...)) then
+		return args
+	end
+end
+
+-- Blizzard checks the message or decorated name. Other fields can still be private.
+local function FilterCallback(fn)
+	if not ns.isRetail then
+		return fn
+	end
+	return function(...)
+		if not ns.ChatRestricted() and ns.ReadableArgs(...) then
+			return fn(...)
+		end
+	end
 end
 
 -- Registrations made before Blizzard's chat code loads, replayed as the world loads.
@@ -201,6 +267,7 @@ local waiting = {}
 ---@param events string[]
 ---@param fn function
 function Chat.Filter(events, fn)
+	fn = FilterCallback(fn)
 	if ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter then
 		for _, event in ipairs(events) do
 			ChatFrameUtil.AddMessageEventFilter(event, fn)
@@ -213,6 +280,7 @@ end
 -- Register a callback that decorates the sender's name. The client wraps it and skips a secret name.
 ---@param fn function
 function Chat.NameFilter(fn)
+	fn = FilterCallback(fn)
 	if ChatFrameUtil and ChatFrameUtil.AddSenderNameFilter then
 		ChatFrameUtil.AddSenderNameFilter(fn)
 		return

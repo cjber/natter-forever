@@ -309,14 +309,10 @@ local ns = {
 		end,
 	},
 }
-function ns.Readable(value)
-	if not env.canaccessvalue(value) then
-		return nil
-	end
-	return value
-end
 
 for _, path in ipairs({
+	"Core/Secret.lua",
+	"Core/Forever.lua",
 	"Chat/Shared.lua",
 	"Chat/ShortNames.lua",
 	"Chat/ClassLevels.lua",
