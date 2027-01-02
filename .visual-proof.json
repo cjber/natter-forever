@@ -1,10 +1,10 @@
 {
-  "input_digest": "51480ed2d5ad8dbc12a9d2f546816c1078755a96c52f5973fdcb1c0268732da2",
-  "runtime_sha256": "51480ed2d5ad8dbc12a9d2f546816c1078755a96c52f5973fdcb1c0268732da2",
-  "candidate": "a8cd421911de4477173891bfe25fb9af617f51e667a7f479baf7c7760ccb4527",
-  "client_build": "1.60.1.71619 (Interface 16001)",
+  "input_digest": "72449e25c62dc5ebfbb9ba8ec5eea415c73831fa7eaaa0036d807ce112dc1c2a",
+  "runtime_sha256": "72449e25c62dc5ebfbb9ba8ec5eea415c73831fa7eaaa0036d807ce112dc1c2a",
+  "candidate": "2756ca8b635e23841e190b2e29c530290dbf99968cf19557d09c6928f88bab27",
+  "client_build": "1.60.1.71619",
   "tested_artifact": "source-tree",
-  "source_commit": "534cea9656fed5b2b6b9e3cbeda7b2f7af2d3c41",
+  "source_commit": "800fde2855a91b6e36639d98b92fa8428b350f90",
   "flows": [
     {
       "name": "settings-page",
@@ -30,16 +30,16 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/a9f72dde98511e9c1865cfecd92a3f84/raw/12ca6f1727819946077350ec6485862c2234253e/1-settings-page.png",
-      "sha256": "8aa9f14b4c86a3ce72c5be3c3296efba370ef5310276aa06a28ee91dd3e4142c"
+      "url": "https://gist.githubusercontent.com/cjber/b3788231c94d945002945c7baee2092a/raw/9dd97c366af196f2780cc14f0dc1dab1cf8afda7/1-settings-page.png",
+      "sha256": "9b37e7e74ceb0ee12e89570b4f2dec29908fa0cd86c71be88891e2eae80c2ddb"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/a9f72dde98511e9c1865cfecd92a3f84/raw/12ca6f1727819946077350ec6485862c2234253e/2-settings-whispers.png",
-      "sha256": "b3d88a8ce39077fe8b9a3460eb3d56246a89d04a51ca308335ee3f6593a9d5c4"
+      "url": "https://gist.githubusercontent.com/cjber/b3788231c94d945002945c7baee2092a/raw/9dd97c366af196f2780cc14f0dc1dab1cf8afda7/2-settings-whispers.png",
+      "sha256": "341f40087fb096a92b74cc8b040a34e17b634a617baaaba2a239a9e0a63394c9"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/a9f72dde98511e9c1865cfecd92a3f84/raw/12ca6f1727819946077350ec6485862c2234253e/3-report.png",
-      "sha256": "5cd4f4399222bbe10fbfb01dba0eb94a40c08e19418c5849ddb533050f07c5c0"
+      "url": "https://gist.githubusercontent.com/cjber/b3788231c94d945002945c7baee2092a/raw/9dd97c366af196f2780cc14f0dc1dab1cf8afda7/3-report.png",
+      "sha256": "08eb675dd731c73e6aeef429b078731a9967a6073f9e5124fc22c45a9cac947c"
     }
   ]
 }
